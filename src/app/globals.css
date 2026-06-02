@@ -1,0 +1,147 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: light --default,
+    dark,
+    arcade --prefersdark
+}
+
+@theme {
+  --color-base-dark: #0d0f1a;
+  --color-surface: #151829;
+  --color-elevated: #1e2140;
+  --color-border-subtle: #2d3154;
+  --color-neon-mint: #6ee7b7;
+  --color-neon-cyan: #67e8f9;
+  --color-neon-blue: #93c5fd;
+  --color-neon-purple: #c084fc;
+  --color-neon-pink: #f0abfc;
+  --color-neon-amber: #fbbf24;
+  --color-neon-red: #fca5a5;
+  --color-text-primary: #e2e8f0;
+  --color-text-secondary: #94a3b8;
+  --color-text-muted: #64748b;
+}
+
+/* DaisyUI arcade theme */
+[data-theme="arcade"] {
+  --p: 162 75% 65%;
+  --pf: 162 75% 55%;
+  --pc: 162 75% 10%;
+  --s: 270 70% 72%;
+  --sf: 270 70% 62%;
+  --sc: 270 70% 10%;
+  --a: 45 96% 56%;
+  --af: 45 96% 46%;
+  --ac: 45 96% 10%;
+  --n: 230 30% 15%;
+  --nf: 230 30% 12%;
+  --nc: 220 20% 85%;
+  --b1: 232 40% 8%;
+  --b2: 232 35% 10%;
+  --b3: 232 30% 14%;
+  --bc: 220 20% 88%;
+  --in: 198 80% 70%;
+  --inc: 198 80% 10%;
+  --su: 162 70% 60%;
+  --suc: 162 70% 10%;
+  --wa: 45 96% 56%;
+  --wac: 45 96% 10%;
+  --er: 0 80% 72%;
+  --erc: 0 80% 10%;
+  --rounded-box: 1rem;
+  --rounded-btn: 0.75rem;
+  --rounded-badge: 1rem;
+  --animation-btn: 0.25s;
+  --animation-input: 0.2s;
+  --btn-focus-scale: 0.97;
+  --border-btn: 1px;
+  --tab-border: 1px;
+  --tab-radius: 0.5rem;
+}
+
+/* Global styles */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-base-dark);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans, "Inter", system-ui, sans-serif);
+}
+
+/* Glow effects */
+.glow-mint {
+  box-shadow: 0 0 20px rgba(110, 231, 183, 0.15), 0 0 60px rgba(110, 231, 183, 0.05);
+}
+
+.glow-purple {
+  box-shadow: 0 0 20px rgba(192, 132, 252, 0.15), 0 0 60px rgba(192, 132, 252, 0.05);
+}
+
+.glow-amber {
+  box-shadow: 0 0 20px rgba(251, 191, 36, 0.15), 0 0 60px rgba(251, 191, 36, 0.05);
+}
+
+.glow-cyan {
+  box-shadow: 0 0 20px rgba(103, 232, 249, 0.15), 0 0 60px rgba(103, 232, 249, 0.05);
+}
+
+.text-glow-mint {
+  text-shadow: 0 0 20px rgba(110, 231, 183, 0.3);
+}
+
+.text-glow-purple {
+  text-shadow: 0 0 20px rgba(192, 132, 252, 0.3);
+}
+
+.text-glow-amber {
+  text-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+}
+
+/* Gradient text */
+.gradient-text {
+  background: linear-gradient(135deg, var(--color-neon-mint), var(--color-neon-cyan), var(--color-neon-purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Card hover */
+.card-hover {
+  transition: all 0.3s ease;
+  border: 1px solid var(--color-border-subtle);
+}
+
+.card-hover:hover {
+  border-color: rgba(110, 231, 183, 0.3);
+  box-shadow: 0 0 30px rgba(110, 231, 183, 0.08);
+  transform: translateY(-2px);
+}
+
+/* Subtle grid background */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(110, 231, 183, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(110, 231, 183, 0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-surface);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-subtle);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
