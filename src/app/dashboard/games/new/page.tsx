@@ -19,8 +19,11 @@ import {
   Trash2,
   Plus,
   GripVertical,
+  HardDrive,
 } from "lucide-react";
 import { mockGenerateFromUpload, DEMO_CONCEPTS, DEMO_QUESTIONS } from "@/lib/demo-data";
+import { useGoogleDrivePicker } from "@/hooks/useGoogleDrivePicker";
+import type { DriveFileResult } from "@/hooks/useGoogleDrivePicker";
 import type { Question, Concept } from "@/types";
 
 type Step = "upload" | "processing" | "review" | "settings";
@@ -42,19 +45,34 @@ export default function CreateGamePage() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [editingQuestion, setEditingQuestion] = useState<string | null>(null);
   const [processingProgress, setProcessingProgress] = useState(0);
+  const [uploadedBlob, setUploadedBlob] = useState<Blob | null>(null);
+  const [driveError, setDriveError] = useState<string | null>(null);
 
   // Simulated file upload
-  const handleFileSelect = useCallback((fileName: string, fileType: string) => {
+  const handleFileSelect = useCallback((fileName: string, fileType: string, blob?: Blob) => {
     setUploadedFile({ name: fileName, type: fileType });
     setGameTitle(fileName.replace(/\.[^.]+$/, ""));
+    if (blob) setUploadedBlob(blob);
+    setDriveError(null);
   }, []);
+
+  // Google Drive picker
+  const { openPicker: openGoogleDrive, isLoading: isDriveLoading, isConfigured: isDriveConfigured } =
+    useGoogleDrivePicker({
+      onFilePicked: (result: DriveFileResult) => {
+        handleFileSelect(result.name, result.mimeType, result.blob);
+      },
+      onError: (err: Error) => {
+        setDriveError(err.message);
+      },
+    });
 
   const handleDrop = useCallback(
     (e: React.DragEvent) => {
       e.preventDefault();
       const file = e.dataTransfer.files[0];
       if (file) {
-        handleFileSelect(file.name, file.type);
+        handleFileSelect(file.name, file.type, file);
       }
     },
     [handleFileSelect]
@@ -188,7 +206,7 @@ export default function CreateGamePage() {
                   </p>
                 </div>
                 <button
-                  onClick={() => setUploadedFile(null)}
+                  onClick={() => { setUploadedFile(null); setUploadedBlob(null); }}
                   className="ml-4 p-1 rounded-lg hover:bg-elevated text-text-muted"
                 >
                   <X className="w-4 h-4" />
@@ -203,7 +221,7 @@ export default function CreateGamePage() {
                 <p className="text-xs text-text-muted mb-4">
                   PDF, PowerPoint, CSV, or text file
                 </p>
-                <div className="flex justify-center gap-3">
+                <div className="flex justify-center gap-3 mb-4">
                   {FILE_TYPES.map(({ ext, icon: Icon, color }) => (
                     <div
                       key={ext}
@@ -215,9 +233,57 @@ export default function CreateGamePage() {
                     </div>
                   ))}
                 </div>
+                <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-elevated hover:bg-elevated/80 cursor-pointer text-sm font-medium text-text-secondary hover:text-text-primary transition-colors">
+                  <Upload className="w-4 h-4" />
+                  Browse files
+                  <input
+                    type="file"
+                    className="hidden"
+                    accept=".pdf,.pptx,.ppt,.csv,.txt,.xlsx,.xls"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleFileSelect(file.name, file.type, file);
+                    }}
+                  />
+                </label>
               </>
             )}
           </div>
+
+          {/* Google Drive import */}
+          <div className="flex items-center gap-3">
+            <div className="flex-1 h-px bg-border-subtle" />
+            <span className="text-xs text-text-muted">or import from</span>
+            <div className="flex-1 h-px bg-border-subtle" />
+          </div>
+
+          <button
+            onClick={openGoogleDrive}
+            disabled={isDriveLoading}
+            className="w-full flex items-center justify-center gap-3 px-5 py-4 rounded-xl border border-border-subtle bg-surface hover:bg-elevated transition-colors group disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {isDriveLoading ? (
+              <Loader2 className="w-5 h-5 text-text-muted animate-spin" />
+            ) : (
+              <svg className="w-5 h-5" viewBox="0 0 87.3 78" xmlns="http://www.w3.org/2000/svg">
+                <path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/>
+                <path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-20.4 35.3c-.8 1.4-1.2 2.95-1.2 4.5h27.5z" fill="#00ac47"/>
+                <path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.5l5.85 13.15z" fill="#ea4335"/>
+                <path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/>
+                <path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/>
+                <path d="m73.4 26.5-10.1-17.5c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 23.5h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/>
+              </svg>
+            )}
+            <span className="text-sm font-medium text-text-secondary group-hover:text-text-primary transition-colors">
+              {isDriveLoading ? "Connecting to Google Drive..." : "Google Drive"}
+            </span>
+          </button>
+
+          {driveError && (
+            <div className="bg-neon-red/5 border border-neon-red/20 rounded-xl p-3">
+              <p className="text-xs text-neon-red">{driveError}</p>
+            </div>
+          )}
 
           {/* Or paste text */}
           <div>
@@ -520,6 +586,8 @@ export default function CreateGamePage() {
                 setStep("upload");
                 setQuestions([]);
                 setConcepts([]);
+                setUploadedBlob(null);
+                setUploadedFile(null);
               }}
               className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border-subtle text-text-secondary text-sm font-medium hover:bg-elevated transition-colors"
             >
