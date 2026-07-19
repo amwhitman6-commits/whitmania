@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { Plus, Search, Gamepad2, MoreHorizontal } from "lucide-react";
-import { DEMO_GAMES } from "@/lib/demo-data";
-import { useState } from "react";
+import { listGames } from "@/lib/db";
+import type { Game } from "@/types";
+import { useEffect, useState } from "react";
 
 const statusColors: Record<string, string> = {
   draft: "bg-text-muted/20 text-text-muted",
@@ -26,8 +27,18 @@ const statusLabels: Record<string, string> = {
 export default function GamesListPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [games, setGames] = useState<Game[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  const filteredGames = DEMO_GAMES.filter((game) => {
+  useEffect(() => {
+    listGames()
+      .then(setGames)
+      .catch((err) => setLoadError(err.message ?? "Failed to load games"))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const filteredGames = games.filter((game) => {
     const matchesSearch =
       game.title.toLowerCase().includes(search.toLowerCase()) ||
       game.conceptTags.some((t) =>
@@ -45,7 +56,7 @@ export default function GamesListPage() {
         <div>
           <h1 className="text-2xl font-bold">My Games</h1>
           <p className="text-text-secondary text-sm mt-1">
-            {DEMO_GAMES.length} games total
+            {loading ? "Loading…" : `${games.length} games total`}
           </p>
         </div>
         <Link
@@ -87,7 +98,18 @@ export default function GamesListPage() {
       </div>
 
       {/* Games Grid */}
-      {filteredGames.length === 0 ? (
+      {loadError ? (
+        <div className="text-center py-20">
+          <h3 className="text-lg font-medium mb-2">Couldn&apos;t load games</h3>
+          <p className="text-text-secondary text-sm">{loadError}</p>
+        </div>
+      ) : loading ? (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {[...Array(6)].map((_, i) => (
+            <div key={i} className="bg-surface rounded-xl p-5 h-40 animate-pulse" />
+          ))}
+        </div>
+      ) : filteredGames.length === 0 ? (
         <div className="text-center py-20">
           <Gamepad2 className="w-12 h-12 text-text-muted mx-auto mb-4" />
           <h3 className="text-lg font-medium mb-2">No games found</h3>

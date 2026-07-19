@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mastery-arcade-dev",
+      "runtimeExecutable": "/Users/amandawhitman/.local/node/bin/npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 3000,
+      "env": { "PATH": "/Users/amandawhitman/.local/node/bin:/usr/bin:/bin:/usr/sbin:/sbin" }
+    }
+  ]
+}

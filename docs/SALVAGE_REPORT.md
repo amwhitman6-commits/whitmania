@@ -61,7 +61,7 @@ and partly inside the public JS bundle). Treat all of these as compromised and r
 | OpenRouter API key (`sk-or-v1-e0e8…`) | Slack, twice | **Delete & recreate** at openrouter.ai/keys. This key can spend money. |
 | Google Cloud API key (`AIzaSyDJlB…`) | Slack + embedded in the public JS bundle | Rotate at console.cloud.google.com/apis/credentials; restrict the new key to the Picker/Drive APIs and to the app's domains (HTTP referrer restriction). |
 | Google OAuth Client ID (`706566925915-…`) | Slack | Client IDs are semi-public; low risk, but review authorized origins. |
-| Supabase publishable key (project `tvatavahvqhrgdqmxikz`) | Slack | Publishable keys are designed to be public, but confirm Row Level Security is on before real use. |
+| Supabase publishable key (project `tvatavahvqhrgdqmxikz`) | Slack | Moot — the project no longer exists (checked 2026-07-19: DNS NXDOMAIN; free projects are removed after long inactivity). A fresh project is needed; see [SUPABASE_SETUP.md](SUPABASE_SETUP.md). |
 
 Never paste keys in Slack/chat again — put them in provider dashboards or environment-variable
 settings directly. None of the actual key values are reproduced in full anywhere in this repo.

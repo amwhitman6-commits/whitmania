@@ -6,16 +6,30 @@ this repo (Version A) is behind and needs the port described in Phase 0.
 
 ## Phase 0 — Recovery (new, blocking)
 
-1. **Try to export Version B's source from Viktor Spaces** (Amanda logs into viktor.space; look for a
-   code export / GitHub connect option). If it works, most of the rebuild below collapses into a port.
-2. **Decide the stack** — PRD says Next.js + Supabase + Vercel (accounts already exist; xander preferred
-   Supabase). Convex was Viktor's platform choice and its dashboard/deployment may not even be accessible
-   to us. Default recommendation: **rebuild on Next.js + Supabase in this repo**, using
-   [CONVEX_API_SURFACE.md](CONVEX_API_SURFACE.md) as the backend contract and the salvaged bundle as the
-   frontend reference.
-3. **Rotate exposed credentials** (see SALVAGE_REPORT security section).
+*Decisions made 2026-07-19 with Amanda:*
+
+1. ~~Try to export Version B's source from Viktor Spaces~~ — **Amanda has no access; Version B's
+   backend is considered lost.** Rebuild from [CONVEX_API_SURFACE.md](CONVEX_API_SURFACE.md) (backend
+   contract) + the salvaged frontend bundle (reference).
+2. **Stack decided: Next.js + Supabase + Vercel** in this repo, per the PRD.
+3. **Rotate exposed credentials** (see SALVAGE_REPORT security section). The old Supabase project is
+   already gone (deleted/expired); a fresh one is needed — Amanda's steps in
+   [SUPABASE_SETUP.md](SUPABASE_SETUP.md).
 4. Merge or port PR #2 (Google Drive picker) as part of the rebuild.
-5. Set up a dev environment (this machine currently has no Node/git tooling beyond git itself).
+5. ~~Set up a dev environment~~ — **done**: Node v24 LTS installed at `~/.local/node`, deps installed,
+   dev server verified.
+
+### Phase 0 progress so far
+
+- ✅ Supabase schema written: `supabase/migrations/0001_initial_schema.sql` (all tables from the
+  recovered contract, realtime publication for live games, demo-phase RLS to be tightened with auth,
+  `sessions.auto_advance` flag for Amanda's auto-advance request)
+- ✅ Data access layer `src/lib/db.ts` mirroring the recovered API surface (Supabase when configured,
+  demo data otherwise) + `src/lib/supabase.ts` client
+- ✅ First page ported off mock data: My Games list
+- ⏳ Waiting on Amanda: new Supabase project URL + publishable key (see SUPABASE_SETUP.md)
+- ⏳ Next to port: dashboard, game detail/edit, create-game flow (incl. AI generation as a server
+  route with `OPENROUTER_API_KEY`), then sessions/players for live multiplayer
 
 ## Phase 1 — Fix what's broken *(was: done on Version B, needs porting)*
 
