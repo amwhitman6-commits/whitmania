@@ -44,6 +44,22 @@ src/
 └── components/            # Shared UI components
 ```
 
+## 📚 Project Documentation (read this first)
+
+The original AI agent that built this project stopped mid-development in July 2026. The project
+state was reconstructed and documented — start here:
+
+- [docs/SALVAGE_REPORT.md](docs/SALVAGE_REPORT.md) — what was recovered, what was lost, **security notice (rotate keys)**
+- [docs/PROJECT_HISTORY.md](docs/PROJECT_HISTORY.md) — full timeline and decisions
+- [docs/PRD.md](docs/PRD.md) — the original product requirements document
+- [docs/ROADMAP.md](docs/ROADMAP.md) — phased plan going forward
+- [docs/CONVEX_API_SURFACE.md](docs/CONVEX_API_SURFACE.md) — backend contract recovered from the live app
+- `salvage/live-frontend-bundle.pretty.js` — beautified source of the live app's frontend (reference)
+
+**Important:** this repo is the older of two codebases. The newer, feature-complete build runs at
+<https://preview-mastery-arcade-1c3d6dab.viktor.space> but its backend source was never pushed here.
+See the salvage report for details.
+
 ## 🎯 Current Status: Phase 1 (Demo Mode)
 
 All features work with demo data (narrative writing vocabulary). AI integration is stubbed — ready to wire in OpenRouter when needed.
