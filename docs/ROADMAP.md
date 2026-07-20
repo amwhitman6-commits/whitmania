@@ -27,8 +27,10 @@ this repo (Version A) is behind and needs the port described in Phase 0.
 - ✅ Data access layer `src/lib/db.ts` mirroring the recovered API surface (Supabase when configured,
   demo data otherwise) + `src/lib/supabase.ts` client
 - ✅ First page ported off mock data: My Games list
-- ⏳ Waiting on Amanda: new Supabase project URL + publishable key (see SUPABASE_SETUP.md)
-- ⏳ Next to port: dashboard, game detail/edit, create-game flow (incl. AI generation as a server
+- ✅ Supabase project `masteryarcade` (jwvgcsnucivrfofolegn) created, linked, schema applied via
+  `supabase db push`, demo content seeded (`scripts/seed-demo.mjs`)
+- ✅ Dashboard + My Games verified reading live database rows end to end
+- ⏳ Next to port: game detail/edit, create-game flow (incl. AI generation as a server
   route with `OPENROUTER_API_KEY`), then sessions/players for live multiplayer
 
 ## Phase 1 — Fix what's broken *(was: done on Version B, needs porting)*

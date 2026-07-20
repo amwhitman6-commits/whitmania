@@ -1,7 +1,17 @@
 # Supabase Setup Guide (for Amanda — no coding needed)
 
-The old Supabase project from June (`tvatavahvqhrgdqmxikz`) no longer exists — free projects are
-removed after long inactivity. That's fine; we're starting fresh. This takes about 10 minutes.
+> **✅ DONE (2026-07-19).** Project `masteryarcade` (`jwvgcsnucivrfofolegn`, ca-central-1) is created,
+> linked via the Supabase CLI, the schema is applied (migration `0001_initial_schema.sql`), and demo
+> content is seeded (`node scripts/seed-demo.mjs`). Connection values live in `.env.local` (git-ignored).
+> The old June project (`tvatavahvqhrgdqmxikz`) still exists but is INACTIVE/paused — ignore it.
+> Housekeeping: the `claude-cli` access token can be deleted at
+> supabase.com/dashboard/account/tokens whenever migrations aren't actively being run; recreate it
+> in a minute if needed again.
+>
+> The steps below are kept for reference in case the project ever needs to be recreated.
+
+The old Supabase project from June (`tvatavahvqhrgdqmxikz`) is paused and unused — we started fresh.
+This takes about 10 minutes.
 
 ## Step 1 — Create a new project
 
