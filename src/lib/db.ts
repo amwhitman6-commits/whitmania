@@ -233,6 +233,49 @@ export async function removeQuestion(id: string): Promise<void> {
   if (error) throw error;
 }
 
+// ---------- dashboard ----------
+
+export interface DashboardStats {
+  activeGames: number;
+  totalStudents: number;
+  avgAccuracy: number | null;
+  gamesPlayed: number;
+  conceptsToReteach: { concept: string; accuracy: number }[];
+  isDemo: boolean;
+}
+
+export async function getDashboardStats(): Promise<DashboardStats> {
+  const sb = getSupabase();
+  if (!sb) {
+    const { DEMO_ANALYTICS, DEMO_PLAYERS } = await import("./demo-data");
+    return {
+      activeGames: DEMO_GAMES.filter((g) => g.status === "ready" || g.status === "live").length,
+      totalStudents: DEMO_PLAYERS.length,
+      avgAccuracy: DEMO_ANALYTICS.avgAccuracy,
+      gamesPlayed: DEMO_GAMES.reduce((s, g) => s + g.playCount, 0),
+      conceptsToReteach: DEMO_ANALYTICS.conceptBreakdown.filter((c) => c.accuracy < 75),
+      isDemo: true,
+    };
+  }
+  const [games, players, answers] = await Promise.all([
+    sb.from("games").select("status, play_count"),
+    sb.from("players").select("id", { count: "exact", head: true }),
+    sb.from("answers").select("is_correct"),
+  ]);
+  if (games.error) throw games.error;
+  const answerRows = (answers.data ?? []) as { is_correct: boolean }[];
+  return {
+    activeGames: (games.data ?? []).filter((g) => g.status === "ready" || g.status === "live").length,
+    totalStudents: players.count ?? 0,
+    avgAccuracy: answerRows.length
+      ? Math.round((answerRows.filter((a) => a.is_correct).length / answerRows.length) * 100)
+      : null,
+    gamesPlayed: (games.data ?? []).reduce((s, g) => s + (g.play_count ?? 0), 0),
+    conceptsToReteach: [], // real concept analytics land with sessions (Phase 3)
+    isDemo: false,
+  };
+}
+
 // ---------- concepts ----------
 
 export async function listConceptsByGame(gameId: string): Promise<Concept[]> {
