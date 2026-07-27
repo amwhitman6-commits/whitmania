@@ -30,8 +30,22 @@ this repo (Version A) is behind and needs the port described in Phase 0.
 - ✅ Supabase project `masteryarcade` (jwvgcsnucivrfofolegn) created, linked, schema applied via
   `supabase db push`, demo content seeded (`scripts/seed-demo.mjs`)
 - ✅ Dashboard + My Games verified reading live database rows end to end
-- ⏳ Next to port: game detail/edit, create-game flow (incl. AI generation as a server
-  route with `OPENROUTER_API_KEY`), then sessions/players for live multiplayer
+- ✅ **Content pipeline complete and verified**: real file parsing (.pptx/.docx/.pdf/.txt/.csv),
+  AI generation via `POST /api/generate` (OpenRouter, key server-side only), question count +
+  format settings, and full save of game/concepts/questions/source to Supabase. Game detail page
+  loads the real game by id.
+- ⏳ Next to port: `games/[id]/edit`, then `games/[id]/live` + `play/[code]` for real-time
+  multiplayer (these two still run on demo data and hold the only outstanding lint errors)
+
+### Known gotchas worth remembering
+
+- **OpenRouter needs an explicit `max_tokens`.** Without it the request reserves the model's full
+  65k output window and a low-balance account gets a 402 before any tokens are spent. The route
+  budgets `questionCount * 220 + 1500`.
+- Gemini 2.5 Flash bills thinking tokens as output; the route sends `reasoning: { enabled: false }`
+  since question-writing doesn't need it.
+- The generation route never hard-fails: any AI error falls back to the local parser and returns a
+  `notice` explaining what happened, so a teacher mid-lesson always gets a usable game.
 
 ## Phase 1 — Fix what's broken *(was: done on Version B, needs porting)*
 
