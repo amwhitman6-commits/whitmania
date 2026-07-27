@@ -49,7 +49,7 @@ export interface Question {
   id: string;
   gameId: string;
   conceptId?: string;
-  type: "multiple_choice" | "true_false" | "fill_blank";
+  type: "multiple_choice" | "true_false" | "fill_blank" | "short_answer";
   questionText: string;
   correctAnswer: string;
   distractors: string[];

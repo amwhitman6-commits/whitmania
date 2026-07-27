@@ -222,9 +222,88 @@ export async function updateQuestion(
       ...(patch.points !== undefined && { points: patch.points }),
       ...(patch.type !== undefined && { type: patch.type }),
       ...(patch.order !== undefined && { order: patch.order }),
+      ...(patch.conceptTag !== undefined && { concept_tag: patch.conceptTag }),
+      ...(patch.conceptId !== undefined && { concept_id: patch.conceptId }),
     })
     .eq("id", id);
   if (error) throw error;
+}
+
+/** Temp id prefix for questions added in the editor but not yet saved. */
+export const NEW_QUESTION_PREFIX = "new:";
+
+/**
+ * Persists the editor's whole question list for a game in one go: deletes
+ * questions the teacher removed, updates the ones they changed, inserts the ones
+ * they added, and renumbers everything to match on-screen order.
+ * Returns the freshly reloaded list so the UI shows real database ids.
+ */
+export async function saveQuestions(
+  gameId: string,
+  questions: Question[]
+): Promise<Question[]> {
+  const sb = getSupabase();
+  if (!sb) throw new Error("No database connected. Add your Supabase details to .env.local.");
+
+  const { data: existingRows, error: fetchErr } = await sb
+    .from("questions")
+    .select("id")
+    .eq("game_id", gameId);
+  if (fetchErr) throw fetchErr;
+
+  const keptIds = new Set(
+    questions.filter((q) => !q.id.startsWith(NEW_QUESTION_PREFIX)).map((q) => q.id)
+  );
+  const removedIds = (existingRows ?? []).map((r) => r.id).filter((id) => !keptIds.has(id));
+
+  if (removedIds.length) {
+    const { error } = await sb.from("questions").delete().in("id", removedIds);
+    if (error) throw error;
+  }
+
+  const toInsert = questions
+    .map((q, i) => ({ q, i }))
+    .filter(({ q }) => q.id.startsWith(NEW_QUESTION_PREFIX));
+  if (toInsert.length) {
+    const { error } = await sb.from("questions").insert(
+      toInsert.map(({ q, i }) => ({
+        game_id: gameId,
+        type: q.type,
+        question_text: q.questionText,
+        correct_answer: q.correctAnswer,
+        distractors: q.distractors.filter(Boolean),
+        concept_tag: q.conceptTag || null,
+        difficulty: q.difficulty,
+        time_limit: q.timeLimit,
+        points: q.points,
+        order: i,
+      }))
+    );
+    if (error) throw error;
+  }
+
+  const toUpdate = questions
+    .map((q, i) => ({ q, i }))
+    .filter(({ q }) => !q.id.startsWith(NEW_QUESTION_PREFIX));
+  for (const { q, i } of toUpdate) {
+    const { error } = await sb
+      .from("questions")
+      .update({
+        type: q.type,
+        question_text: q.questionText,
+        correct_answer: q.correctAnswer,
+        distractors: q.distractors.filter(Boolean),
+        concept_tag: q.conceptTag || null,
+        difficulty: q.difficulty,
+        time_limit: q.timeLimit,
+        points: q.points,
+        order: i,
+      })
+      .eq("id", q.id);
+    if (error) throw error;
+  }
+
+  return listQuestionsByGame(gameId);
 }
 
 export async function removeQuestion(id: string): Promise<void> {

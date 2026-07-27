@@ -92,10 +92,11 @@ async function parseDocx(file: File): Promise<ParsedFile> {
 
 async function parsePdf(file: File): Promise<ParsedFile> {
   const pdfjs = await import("pdfjs-dist");
-  pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-    "pdfjs-dist/build/pdf.worker.min.mjs",
-    import.meta.url
-  ).toString();
+  // Served from public/ by scripts/copy-pdf-worker.mjs (runs on postinstall).
+  // A bare specifier in `new URL(..., import.meta.url)` is NOT resolved as a
+  // module path by the bundler — it resolves relative to the chunk URL and 404s,
+  // which silently breaks every PDF upload.
+  pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
   const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
   const pages: string[] = [];
@@ -125,10 +126,25 @@ async function parseText(file: File): Promise<ParsedFile> {
 
 const MAX_BYTES = 20 * 1024 * 1024; // 20 MB
 
+/**
+ * A problem with the file itself that the teacher can act on (wrong format, too
+ * big, password-protected). Anything else is our bug and must not be reported as
+ * if the teacher's document were at fault.
+ */
+export class FileProblemError extends Error {}
+
+/** True when PDF.js reports the document needs a password to open. */
+function isPasswordProtected(err: unknown): boolean {
+  const name = (err as { name?: string })?.name;
+  return name === "PasswordException";
+}
+
 /** Extract plain text from a teacher-uploaded file. Throws with a teacher-readable message. */
 export async function parseFile(file: File): Promise<ParsedFile> {
   if (file.size > MAX_BYTES) {
-    throw new Error("That file is larger than 20 MB. Try splitting it into smaller files.");
+    throw new FileProblemError(
+      "That file is larger than 20 MB. Try splitting it into smaller files."
+    );
   }
   const ext = file.name.toLowerCase().split(".").pop() ?? "";
   try {
@@ -146,20 +162,28 @@ export async function parseFile(file: File): Promise<ParsedFile> {
         return await parseText(file);
       case "ppt":
       case "doc":
-        throw new Error(
+        throw new FileProblemError(
           `.${ext} is the old Office format. Open it and use "Save As" to pick .${ext}x, then upload again.`
         );
       default:
-        throw new Error(
+        throw new FileProblemError(
           `Can't read .${ext} files yet. Supported: PDF, PowerPoint (.pptx), Word (.docx), TXT, CSV.`
         );
     }
   } catch (err) {
-    if (err instanceof Error && err.message.includes("Can't read")) throw err;
-    if (err instanceof Error && err.message.includes("Save As")) throw err;
-    if (err instanceof Error && err.message.includes("20 MB")) throw err;
+    if (err instanceof FileProblemError) throw err;
+
+    if (isPasswordProtected(err)) {
+      throw new FileProblemError(
+        `"${file.name}" is password-protected. Open it, save an unprotected copy, and upload that.`
+      );
+    }
+
+    // Anything reaching here is a bug on our side, not a bad document. Say so —
+    // and leave the real error in the console so it can actually be diagnosed.
+    console.error(`File parsing failed for "${file.name}":`, err);
     throw new Error(
-      `Couldn't read "${file.name}". It may be password-protected or damaged. Try re-saving it, or paste the text instead.`
+      `Something went wrong on our end while reading "${file.name}" — this is an app problem, not a problem with your file. You can paste the text below instead, and please report it.`
     );
   }
 }
