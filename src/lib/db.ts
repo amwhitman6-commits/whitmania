@@ -10,6 +10,7 @@
 import { getSupabase } from "./supabase";
 import { DEMO_GAMES, DEMO_QUESTIONS, DEMO_CONCEPTS } from "./demo-data";
 import type { Game, Question, Concept } from "@/types";
+import type { GeneratedConcept, GeneratedQuestion } from "./generation-types";
 
 // ---------- row mappers (snake_case DB → camelCase app types) ----------
 
@@ -233,6 +234,92 @@ export async function removeQuestion(id: string): Promise<void> {
   if (error) throw error;
 }
 
+// ---------- create game (full save) ----------
+
+/**
+ * Saves a generated game in one shot: the game, its concepts, its questions,
+ * and the source material (kept so questions can be regenerated later).
+ * Returns the new game id.
+ */
+export async function saveGeneratedGame(input: {
+  title: string;
+  description?: string;
+  concepts: GeneratedConcept[];
+  questions: GeneratedQuestion[];
+  sourceContent?: string;
+  sourceFileName?: string;
+  defaultTimeLimit?: number;
+}): Promise<string> {
+  const sb = getSupabase();
+  if (!sb) throw new Error("No database connected. Add your Supabase details to .env.local.");
+
+  const conceptTags = Array.from(
+    new Set(input.questions.map((q) => q.conceptTag).filter((t): t is string => Boolean(t)))
+  ).slice(0, 8);
+
+  const { data: game, error: gameErr } = await sb
+    .from("games")
+    .insert({
+      title: input.title,
+      description: input.description ?? null,
+      status: "ready",
+      mode: "both",
+      concept_tags: conceptTags,
+    })
+    .select()
+    .single();
+  if (gameErr) throw gameErr;
+  const gameId = (game as GameRow).id;
+
+  // Concepts first, so questions can point at them
+  const conceptIdByTerm = new Map<string, string>();
+  if (input.concepts.length) {
+    const { data: rows, error } = await sb
+      .from("concepts")
+      .insert(
+        input.concepts.map((c) => ({
+          game_id: gameId,
+          term: c.term,
+          definition: c.definition,
+          tags: c.tags ?? [],
+        }))
+      )
+      .select("id, term");
+    if (error) throw error;
+    for (const row of rows ?? []) conceptIdByTerm.set(row.term.toLowerCase(), row.id);
+  }
+
+  const timeLimit = input.defaultTimeLimit ?? 15;
+  const { error: qErr } = await sb.from("questions").insert(
+    input.questions.map((q, i) => ({
+      game_id: gameId,
+      concept_id: q.conceptTag ? conceptIdByTerm.get(q.conceptTag.toLowerCase()) ?? null : null,
+      type: q.type,
+      question_text: q.questionText,
+      correct_answer: q.correctAnswer,
+      distractors: q.distractors,
+      concept_tag: q.conceptTag ?? null,
+      difficulty: q.difficulty,
+      time_limit: timeLimit,
+      points: 100,
+      order: i,
+    }))
+  );
+  if (qErr) throw qErr;
+
+  if (input.sourceContent) {
+    // Best-effort: losing the source copy shouldn't fail the whole save
+    await sb.from("source_documents").insert({
+      game_id: gameId,
+      file_name: input.sourceFileName ?? null,
+      file_type: input.sourceFileName?.split(".").pop() ?? "text",
+      content: input.sourceContent.slice(0, 200_000),
+    });
+  }
+
+  return gameId;
+}
+
 // ---------- dashboard ----------
 
 export interface DashboardStats {
@@ -273,6 +360,81 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     gamesPlayed: (games.data ?? []).reduce((s, g) => s + (g.play_count ?? 0), 0),
     conceptsToReteach: [], // real concept analytics land with sessions (Phase 3)
     isDemo: false,
+  };
+}
+
+// ---------- per-game analytics ----------
+
+export interface GameAnalytics {
+  conceptBreakdown: { concept: string; accuracy: number }[];
+  mostMissed: { questionText: string; missRate: number }[];
+  totalAnswers: number;
+  avgAccuracy: number | null;
+}
+
+/** Computes accuracy stats from real gameplay. Empty until students actually play. */
+export async function getGameAnalytics(gameId: string): Promise<GameAnalytics> {
+  const empty: GameAnalytics = {
+    conceptBreakdown: [],
+    mostMissed: [],
+    totalAnswers: 0,
+    avgAccuracy: null,
+  };
+  const sb = getSupabase();
+  if (!sb) return empty;
+
+  const { data: questionRows, error: qErr } = await sb
+    .from("questions")
+    .select("id, question_text, concept_tag")
+    .eq("game_id", gameId);
+  if (qErr) throw qErr;
+  if (!questionRows?.length) return empty;
+
+  const { data: answerRows, error: aErr } = await sb
+    .from("answers")
+    .select("question_id, is_correct")
+    .in(
+      "question_id",
+      questionRows.map((q) => q.id)
+    );
+  if (aErr) throw aErr;
+  if (!answerRows?.length) return empty;
+
+  const byQuestion = new Map<string, { correct: number; total: number }>();
+  for (const a of answerRows) {
+    const stat = byQuestion.get(a.question_id) ?? { correct: 0, total: 0 };
+    stat.total += 1;
+    if (a.is_correct) stat.correct += 1;
+    byQuestion.set(a.question_id, stat);
+  }
+
+  const byConcept = new Map<string, { correct: number; total: number }>();
+  const missed: { questionText: string; missRate: number }[] = [];
+
+  for (const q of questionRows) {
+    const stat = byQuestion.get(q.id);
+    if (!stat) continue;
+    if (q.concept_tag) {
+      const c = byConcept.get(q.concept_tag) ?? { correct: 0, total: 0 };
+      c.correct += stat.correct;
+      c.total += stat.total;
+      byConcept.set(q.concept_tag, c);
+    }
+    missed.push({
+      questionText: q.question_text,
+      missRate: Math.round(((stat.total - stat.correct) / stat.total) * 100),
+    });
+  }
+
+  const totalCorrect = answerRows.filter((a) => a.is_correct).length;
+
+  return {
+    conceptBreakdown: [...byConcept.entries()]
+      .map(([concept, s]) => ({ concept, accuracy: Math.round((s.correct / s.total) * 100) }))
+      .sort((a, b) => a.accuracy - b.accuracy),
+    mostMissed: missed.filter((m) => m.missRate > 0).sort((a, b) => b.missRate - a.missRate).slice(0, 5),
+    totalAnswers: answerRows.length,
+    avgAccuracy: Math.round((totalCorrect / answerRows.length) * 100),
   };
 }
 
