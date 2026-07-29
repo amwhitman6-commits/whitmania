@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateLocally } from "@/lib/question-fallback";
+import { getServerSupabase } from "@/lib/supabase/server";
 import type {
   GenerateRequest,
   GenerateResponse,
@@ -124,7 +125,29 @@ function sanitize(
   return { concepts, questions };
 }
 
+/**
+ * Every call here spends Amanda's OpenRouter balance, so it is a teacher-only
+ * door. Anonymous students carry a valid token too — being signed in is not
+ * enough, it has to be a real account.
+ *
+ * Demo mode (no Supabase connected) skips the check: there is nobody to sign in
+ * as, and generation falls back to the offline parser anyway.
+ */
+async function isTeacher(): Promise<boolean> {
+  const sb = await getServerSupabase();
+  if (!sb) return true;
+  const { data } = await sb.auth.getUser();
+  return Boolean(data.user) && !data.user?.is_anonymous;
+}
+
 export async function POST(req: NextRequest) {
+  if (!(await isTeacher())) {
+    return NextResponse.json(
+      { error: "Sign in to generate questions." },
+      { status: 401 }
+    );
+  }
+
   let body: GenerateRequest;
   try {
     body = await req.json();

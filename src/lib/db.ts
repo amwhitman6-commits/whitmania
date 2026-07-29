@@ -7,10 +7,23 @@
 // the in-memory demo data otherwise, so the app stays testable without
 // a backend — the same demo-mode behavior the app has always had.
 
-import { getSupabase } from "./supabase";
+import { currentUserId, getSupabase } from "./supabase/client";
 import { DEMO_GAMES, DEMO_QUESTIONS, DEMO_CONCEPTS } from "./demo-data";
 import type { Game, Question, Concept } from "@/types";
 import type { GeneratedConcept, GeneratedQuestion } from "./generation-types";
+
+/**
+ * The signed-in teacher, for rows that record an owner.
+ *
+ * `games.teacher_id` also defaults to `auth.uid()` in the database, so this is
+ * belt and braces — but it fails here, with a sentence a teacher can act on,
+ * rather than as a row-level-security rejection further down.
+ */
+async function requireTeacherId(): Promise<string> {
+  const id = await currentUserId();
+  if (!id) throw new Error("You're signed out. Sign in again to save this game.");
+  return id;
+}
 
 // ---------- row mappers (snake_case DB → camelCase app types) ----------
 
@@ -32,7 +45,9 @@ type GameRow = {
 function mapGame(row: GameRow): Game {
   return {
     id: row.id,
-    teacherId: row.teacher_id ?? "demo-teacher",
+    // Every real row has an owner once 0003_auth_and_rls.sql has run; the
+    // fallback only covers rows written before it.
+    teacherId: row.teacher_id ?? "",
     title: row.title,
     description: row.description ?? undefined,
     status: row.status,
@@ -130,6 +145,7 @@ export async function createGame(input: {
   const { data, error } = await sb
     .from("games")
     .insert({
+      teacher_id: await requireTeacherId(),
       title: input.title,
       description: input.description ?? null,
       concept_tags: input.conceptTags ?? [],
@@ -339,6 +355,7 @@ export async function saveGeneratedGame(input: {
   const { data: game, error: gameErr } = await sb
     .from("games")
     .insert({
+      teacher_id: await requireTeacherId(),
       title: input.title,
       description: input.description ?? null,
       status: "ready",
@@ -553,4 +570,78 @@ export async function bulkCreateConcepts(
     }))
   );
   if (error) throw error;
+}
+
+// ---------- sharing ----------
+// A share code is a capability: whoever holds it can look the game up and take
+// a copy, and nobody else can see it at all. The games table stays closed even
+// to signed-in teachers who aren't the owner — recipients come through the
+// security-definer functions below, never through a widened table policy.
+
+export interface SharedGamePreview {
+  id: string;
+  title: string;
+  description: string | null;
+  conceptTags: string[];
+  questionCount: number;
+  ownerName: string;
+}
+
+/** Turn sharing on (or return the existing code). Owner only. */
+export async function shareGame(gameId: string): Promise<string> {
+  const sb = getSupabase();
+  if (!sb) return "DEMOCODE";
+  const { data, error } = await sb.rpc("share_game", { p_game_id: gameId });
+  if (error) throw error;
+  return data as string;
+}
+
+/** Revoke sharing. Every link already handed out stops working immediately. */
+export async function unshareGame(gameId: string): Promise<void> {
+  const sb = getSupabase();
+  if (!sb) return;
+  const { error } = await sb.rpc("unshare_game", { p_game_id: gameId });
+  if (error) throw error;
+}
+
+/** What a recipient sees before deciding to take a copy. */
+export async function getSharedGame(
+  code: string
+): Promise<SharedGamePreview | null> {
+  const sb = getSupabase();
+  if (!sb) return null;
+  const { data, error } = await sb.rpc("get_shared_game", { p_code: code });
+  if (error) throw error;
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row) return null;
+  return {
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    conceptTags: row.concept_tags ?? [],
+    questionCount: Number(row.question_count ?? 0),
+    ownerName: row.owner_name ?? "A teacher",
+  };
+}
+
+/** Copy a shared game into your own library. Returns the new game's id. */
+export async function importSharedGame(code: string): Promise<string> {
+  const sb = getSupabase();
+  if (!sb) throw new Error("Connect a database to save a copy.");
+  const { data, error } = await sb.rpc("import_shared_game", { p_code: code });
+  if (error) throw error;
+  return data as string;
+}
+
+/** The code currently on a game, if it has been shared. Owner only. */
+export async function getShareCode(gameId: string): Promise<string | null> {
+  const sb = getSupabase();
+  if (!sb) return null;
+  const { data, error } = await sb
+    .from("games")
+    .select("share_code")
+    .eq("id", gameId)
+    .maybeSingle();
+  if (error) throw error;
+  return (data as { share_code: string | null } | null)?.share_code ?? null;
 }
