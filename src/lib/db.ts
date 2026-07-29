@@ -442,23 +442,83 @@ export async function getDashboardStats(): Promise<DashboardStats> {
       isDemo: true,
     };
   }
-  const [games, players, answers] = await Promise.all([
+  const [games, players, answers, concepts] = await Promise.all([
     sb.from("games").select("status, play_count"),
-    sb.from("players").select("id", { count: "exact", head: true }),
+    // One student who plays three games has three player rows. Counting rows
+    // reported them as three students; we count the people instead.
+    sb.from("players").select("id, user_id"),
     sb.from("answers").select("is_correct"),
+    conceptAccuracy(sb),
   ]);
   if (games.error) throw games.error;
   const answerRows = (answers.data ?? []) as { is_correct: boolean }[];
+
+  const playerRows = (players.data ?? []) as { id: string; user_id: string | null }[];
+  const people = new Set(
+    // Rows from before accounts existed have no user_id and can't be linked to
+    // a person, so each one still counts once — same as the old behaviour for
+    // old data, correct for everything recorded since.
+    playerRows.map((p) => p.user_id ?? `anonymous-row:${p.id}`)
+  );
+
   return {
     activeGames: (games.data ?? []).filter((g) => g.status === "ready" || g.status === "live").length,
-    totalStudents: players.count ?? 0,
+    totalStudents: people.size,
     avgAccuracy: answerRows.length
       ? Math.round((answerRows.filter((a) => a.is_correct).length / answerRows.length) * 100)
       : null,
     gamesPlayed: (games.data ?? []).reduce((s, g) => s + (g.play_count ?? 0), 0),
-    conceptsToReteach: [], // real concept analytics land with sessions (Phase 3)
+    conceptsToReteach: concepts.filter((c) => c.accuracy < RETEACH_THRESHOLD),
     isDemo: false,
   };
+}
+
+/**
+ * Concepts a class is struggling with, across everything this teacher has run.
+ * Below this, a concept is worth revisiting rather than moving past.
+ */
+export const RETEACH_THRESHOLD = 70;
+
+/**
+ * Accuracy per concept over all of the teacher's questions, worst first.
+ *
+ * Row-level security does the filtering: 0003 limits questions and answers to
+ * games this teacher owns, so an unfiltered select is already their data only.
+ */
+async function conceptAccuracy(
+  sb: NonNullable<ReturnType<typeof getSupabase>>
+): Promise<{ concept: string; accuracy: number }[]> {
+  const { data: questionRows, error: qErr } = await sb
+    .from("questions")
+    .select("id, concept_tag")
+    .not("concept_tag", "is", null);
+  if (qErr) throw qErr;
+  if (!questionRows?.length) return [];
+
+  const conceptOf = new Map<string, string>(
+    questionRows.map((q) => [q.id as string, q.concept_tag as string])
+  );
+
+  const { data: answerRows, error: aErr } = await sb
+    .from("answers")
+    .select("question_id, is_correct")
+    .in("question_id", [...conceptOf.keys()]);
+  if (aErr) throw aErr;
+  if (!answerRows?.length) return [];
+
+  const byConcept = new Map<string, { correct: number; total: number }>();
+  for (const a of answerRows) {
+    const concept = conceptOf.get(a.question_id as string);
+    if (!concept) continue;
+    const s = byConcept.get(concept) ?? { correct: 0, total: 0 };
+    s.total += 1;
+    if (a.is_correct) s.correct += 1;
+    byConcept.set(concept, s);
+  }
+
+  return [...byConcept.entries()]
+    .map(([concept, s]) => ({ concept, accuracy: Math.round((s.correct / s.total) * 100) }))
+    .sort((a, b) => a.accuracy - b.accuracy);
 }
 
 // ---------- per-game analytics ----------
@@ -534,6 +594,217 @@ export async function getGameAnalytics(gameId: string): Promise<GameAnalytics> {
     totalAnswers: answerRows.length,
     avgAccuracy: Math.round((totalCorrect / answerRows.length) * 100),
   };
+}
+
+// ---------- teacher-wide analytics ----------
+
+export interface TeacherAnalytics {
+  totalStudents: number;
+  totalAnswers: number;
+  avgAccuracy: number | null;
+  avgScore: number;
+  gamesPlayed: number;
+  conceptBreakdown: { concept: string; accuracy: number }[];
+  scoreDistribution: { range: string; count: number }[];
+  mostMissed: {
+    questionId: string;
+    questionText: string;
+    correctAnswer: string;
+    conceptTag: string | null;
+    missRate: number;
+  }[];
+  students: {
+    key: string;
+    displayName: string;
+    avatarColor: string;
+    accuracy: number;
+    score: number;
+  }[];
+  /** F4: time_ms has been recorded since 0002 and never shown until now. */
+  avgSecondsPerAnswer: number | null;
+  totalMinutesOnTask: number;
+}
+
+const EMPTY_TEACHER_ANALYTICS: TeacherAnalytics = {
+  totalStudents: 0,
+  totalAnswers: 0,
+  avgAccuracy: null,
+  avgScore: 0,
+  gamesPlayed: 0,
+  conceptBreakdown: [],
+  scoreDistribution: [],
+  mostMissed: [],
+  students: [],
+  avgSecondsPerAnswer: null,
+  totalMinutesOnTask: 0,
+};
+
+/**
+ * Everything the Analytics page shows, from real gameplay.
+ *
+ * Replaces the DEMO_ANALYTICS import the page used to render even against a
+ * live database (DB_AUDIT F6). Returns zeroes rather than throwing when no one
+ * has played yet, so the page can say so honestly.
+ *
+ * Scoping is row-level security's job: 0003 restricts every table below to
+ * games this teacher owns.
+ */
+export async function getTeacherAnalytics(): Promise<TeacherAnalytics> {
+  const sb = getSupabase();
+  if (!sb) return EMPTY_TEACHER_ANALYTICS;
+
+  const [questionsRes, answersRes, playersRes, gamesRes] = await Promise.all([
+    sb.from("questions").select("id, question_text, correct_answer, concept_tag"),
+    sb.from("answers").select("question_id, player_id, is_correct, time_ms"),
+    sb.from("players").select("id, user_id, display_name, avatar_color, score"),
+    sb.from("games").select("play_count"),
+  ]);
+  if (questionsRes.error) throw questionsRes.error;
+  if (answersRes.error) throw answersRes.error;
+  if (playersRes.error) throw playersRes.error;
+
+  const questions = (questionsRes.data ?? []) as {
+    id: string;
+    question_text: string;
+    correct_answer: string;
+    concept_tag: string | null;
+  }[];
+  const answers = (answersRes.data ?? []) as {
+    question_id: string;
+    player_id: string;
+    is_correct: boolean;
+    time_ms: number;
+  }[];
+  const players = (playersRes.data ?? []) as {
+    id: string;
+    user_id: string | null;
+    display_name: string;
+    avatar_color: string;
+    score: number;
+  }[];
+
+  const gamesPlayed = (gamesRes.data ?? []).reduce(
+    (s, g) => s + ((g as { play_count: number | null }).play_count ?? 0),
+    0
+  );
+
+  if (!answers.length) {
+    return {
+      ...EMPTY_TEACHER_ANALYTICS,
+      totalStudents: countPeople(players),
+      gamesPlayed,
+    };
+  }
+
+  // Per question, then rolled up per concept.
+  const byQuestion = new Map<string, { correct: number; total: number }>();
+  for (const a of answers) {
+    const s = byQuestion.get(a.question_id) ?? { correct: 0, total: 0 };
+    s.total += 1;
+    if (a.is_correct) s.correct += 1;
+    byQuestion.set(a.question_id, s);
+  }
+
+  const byConcept = new Map<string, { correct: number; total: number }>();
+  const missed: TeacherAnalytics["mostMissed"] = [];
+  for (const q of questions) {
+    const s = byQuestion.get(q.id);
+    if (!s) continue;
+    if (q.concept_tag) {
+      const c = byConcept.get(q.concept_tag) ?? { correct: 0, total: 0 };
+      c.correct += s.correct;
+      c.total += s.total;
+      byConcept.set(q.concept_tag, c);
+    }
+    missed.push({
+      questionId: q.id,
+      questionText: q.question_text,
+      correctAnswer: q.correct_answer,
+      conceptTag: q.concept_tag,
+      missRate: Math.round(((s.total - s.correct) / s.total) * 100),
+    });
+  }
+
+  // Per student. A person who played three games has three player rows, so
+  // their answers and score are added together under one entry.
+  const byPerson = new Map<
+    string,
+    { displayName: string; avatarColor: string; correct: number; total: number; score: number }
+  >();
+  const personOfPlayer = new Map<string, string>();
+  for (const p of players) {
+    const key = p.user_id ?? `anonymous-row:${p.id}`;
+    personOfPlayer.set(p.id, key);
+    const entry = byPerson.get(key) ?? {
+      displayName: p.display_name,
+      avatarColor: p.avatar_color,
+      correct: 0,
+      total: 0,
+      score: 0,
+    };
+    entry.score += p.score;
+    byPerson.set(key, entry);
+  }
+  for (const a of answers) {
+    const key = personOfPlayer.get(a.player_id);
+    if (!key) continue;
+    const entry = byPerson.get(key);
+    if (!entry) continue;
+    entry.total += 1;
+    if (a.is_correct) entry.correct += 1;
+  }
+
+  const totalCorrect = answers.filter((a) => a.is_correct).length;
+  const totalMs = answers.reduce((s, a) => s + (a.time_ms ?? 0), 0);
+
+  return {
+    totalStudents: byPerson.size,
+    totalAnswers: answers.length,
+    avgAccuracy: Math.round((totalCorrect / answers.length) * 100),
+    avgScore: byPerson.size
+      ? Math.round([...byPerson.values()].reduce((s, p) => s + p.score, 0) / byPerson.size)
+      : 0,
+    gamesPlayed,
+    conceptBreakdown: [...byConcept.entries()]
+      .map(([concept, s]) => ({ concept, accuracy: Math.round((s.correct / s.total) * 100) }))
+      .sort((a, b) => a.accuracy - b.accuracy),
+    scoreDistribution: bucketScores([...byPerson.values()].map((p) => p.score)),
+    mostMissed: missed
+      .filter((m) => m.missRate > 0)
+      .sort((a, b) => b.missRate - a.missRate)
+      .slice(0, 5),
+    students: [...byPerson.entries()]
+      .filter(([, p]) => p.total > 0)
+      .map(([key, p]) => ({
+        key,
+        displayName: p.displayName,
+        avatarColor: p.avatarColor,
+        accuracy: Math.round((p.correct / p.total) * 100),
+        score: p.score,
+      }))
+      .sort((a, b) => b.accuracy - a.accuracy),
+    avgSecondsPerAnswer: Math.round((totalMs / answers.length / 1000) * 10) / 10,
+    totalMinutesOnTask: Math.round(totalMs / 60000),
+  };
+}
+
+function countPeople(players: { id: string; user_id: string | null }[]): number {
+  return new Set(players.map((p) => p.user_id ?? `anonymous-row:${p.id}`)).size;
+}
+
+/** Fixed 1000-point buckets — the same scale submit_answer now scores on. */
+function bucketScores(scores: number[]): { range: string; count: number }[] {
+  const buckets = [
+    { range: "0-1000", min: 0, max: 1000 },
+    { range: "1000-2000", min: 1000, max: 2000 },
+    { range: "2000-3000", min: 2000, max: 3000 },
+    { range: "3000-4000", min: 3000, max: 4000 },
+    { range: "4000+", min: 4000, max: Infinity },
+  ];
+  return buckets.map((b) => ({
+    range: b.range,
+    count: scores.filter((s) => s >= b.min && s < b.max).length,
+  }));
 }
 
 // ---------- concepts ----------
