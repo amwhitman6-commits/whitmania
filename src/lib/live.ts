@@ -356,7 +356,7 @@ export function advanceIfExpired(
  * is stored but ignored, and the game always advances itself.
  */
 export async function getAutoAdvance(sessionId: string): Promise<boolean> {
-  const { data, error } = await getSupabase()
+  const { data, error } = await db()
     .from("sessions")
     .select("auto_advance")
     .eq("id", sessionId)
@@ -369,7 +369,7 @@ export async function setAutoAdvance(
   sessionId: string,
   on: boolean
 ): Promise<void> {
-  const { error } = await getSupabase()
+  const { error } = await db()
     .from("sessions")
     .update({ auto_advance: on })
     .eq("id", sessionId);
