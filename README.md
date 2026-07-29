@@ -20,10 +20,10 @@ Open [http://localhost:3000](http://localhost:3000) to see the app.
 
 - **Framework:** Next.js 16 (App Router)
 - **Language:** TypeScript
-- **Styling:** TailwindCSS + DaisyUI
-- **Backend:** Supabase (coming soon)
-- **AI:** OpenRouter (coming soon)
-- **Hosting:** Vercel
+- **Styling:** Tailwind v4 + shadcn/ui (see [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md))
+- **Backend:** Supabase (Postgres + Realtime + Auth)
+- **AI:** OpenRouter (`google/gemini-2.5-flash`) for question generation
+- **Hosting:** Vercel (Milestone M2)
 
 ## 📁 Project Structure
 
@@ -49,10 +49,12 @@ src/
 The original AI agent that built this project stopped mid-development in July 2026. The project
 state was reconstructed and documented — start here:
 
+- [docs/ROADMAP.md](docs/ROADMAP.md) — **start here**: milestones M0–M10 to classroom-ready MVP, with links to every spec doc
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — how the rebuilt app actually works today
+- [docs/SETUP.md](docs/SETUP.md) — every manual setup step (Supabase, Google, Vercel) in one checklist
 - [docs/SALVAGE_REPORT.md](docs/SALVAGE_REPORT.md) — what was recovered, what was lost, **security notice (rotate keys)**
 - [docs/PROJECT_HISTORY.md](docs/PROJECT_HISTORY.md) — full timeline and decisions
 - [docs/PRD.md](docs/PRD.md) — the original product requirements document
-- [docs/ROADMAP.md](docs/ROADMAP.md) — phased plan going forward
 - [docs/CONVEX_API_SURFACE.md](docs/CONVEX_API_SURFACE.md) — backend contract recovered from the live app
 - `salvage/live-frontend-bundle.pretty.js` — beautified source of the live app's frontend (reference)
 
@@ -60,26 +62,24 @@ state was reconstructed and documented — start here:
 <https://preview-mastery-arcade-1c3d6dab.viktor.space> but its backend source was never pushed here.
 See the salvage report for details.
 
-## 🎯 Current Status: Phase 1 (Demo Mode)
+## 🎯 Current Status (2026-07-29)
 
-All features work with demo data (narrative writing vocabulary). AI integration is stubbed — ready to wire in OpenRouter when needed.
+Sequencing lives in [docs/ROADMAP.md](docs/ROADMAP.md) (Milestones M0–M10); the honest
+implementation state lives in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-### What's Working
-- ✅ Landing page & branding (muted neon aesthetic)
-- ✅ Teacher login (demo mode)
-- ✅ Teacher dashboard with stats
-- ✅ Game list with search/filter
-- ✅ Create game flow (upload → AI processing → review/edit)
-- ✅ Question editor with full CRUD
-- ✅ Live game hosting (lobby → gameplay → leaderboard → finish)
-- ✅ Student join page (game code entry)
-- ✅ Student gameplay (timer, scoring, streaks, powerups)
-- ✅ Post-game study plan with 6 study modes
-- ✅ Analytics dashboard (concept mastery, score distribution, most missed)
+### Real and working
+- ✅ Content pipeline: upload `.pptx/.docx/.pdf/.txt/.csv` → AI question generation (OpenRouter) → saved to Supabase
+- ✅ Teacher dashboard, game list, create/edit flows on live database rows
+- ✅ Live multiplayer code (server-timed, realtime + poll fallback) and game sharing by code
+- ✅ Teacher Google OAuth + anonymous student identity (code written)
+- ✅ Design system ([docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md))
 
-### Coming Next
-- 🔜 Supabase integration (auth, database, realtime)
-- 🔜 OpenRouter AI content generation
-- 🔜 Real file upload processing
-- 🔜 Live multiplayer via Supabase Realtime
-- 🔜 Study mode implementations (flashcards, matching, etc.)
+### Gated on manual setup ([docs/SETUP.md](docs/SETUP.md))
+- ⏳ Database migrations 0002–0004, Google sign-in configuration, Vercel deploy
+
+### Not built yet (planned, see roadmap)
+- 🔜 Classes/rosters, student identity, study plans, gradebook, Practice, brand pass, sound
+
+### ⚠️ Repo discipline
+This project already lost one complete codebase when its original agent died with work unpushed.
+**Commit early, push always** — no session ends with unpushed work (Milestone M0 standard).

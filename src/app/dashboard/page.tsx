@@ -77,7 +77,7 @@ export default function DashboardPage() {
         </div>
         <Link
           href="/dashboard/games/new"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[2px] bg-leaf-deep text-on-leaf font-semibold text-sm hover:bg-leaf-hover transition-all"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-leaf-deep text-on-leaf font-semibold text-sm hover:bg-leaf-hover transition-all"
         >
           <Plus className="w-4 h-4" />
           Create Game
@@ -89,11 +89,11 @@ export default function DashboardPage() {
         {statCards.map(({ label, value, icon: Icon, color, bgColor }) => (
           <div
             key={label}
-            className="bg-card border border-rule rounded-[2px] p-5"
+            className="bg-card border border-rule rounded-md p-5"
           >
             <div className="flex items-center gap-3 mb-3">
               <div
-                className={`w-10 h-10 rounded-[2px] ${bgColor} flex items-center justify-center`}
+                className={`w-10 h-10 rounded-md ${bgColor} flex items-center justify-center`}
               >
                 <Icon className={`w-5 h-5 ${color}`} />
               </div>
@@ -107,7 +107,7 @@ export default function DashboardPage() {
       {/* Two columns: Recent Games + Quick Actions */}
       <div className="grid lg:grid-cols-3 gap-6">
         {/* Recent Games */}
-        <div className="lg:col-span-2 bg-card border border-rule rounded-[2px]">
+        <div className="lg:col-span-2 bg-card border border-rule rounded-md">
           <div className="flex items-center justify-between p-5 border-b border-rule">
             <h2 className="font-semibold">Recent Games</h2>
             <Link
@@ -131,7 +131,7 @@ export default function DashboardPage() {
                   href={`/dashboard/games/${game.id}`}
                   className="flex items-center gap-4 p-5 hover:bg-fill transition-colors"
                 >
-                  <div className="w-10 h-10 rounded-[2px] bg-fill flex items-center justify-center text-lg">
+                  <div className="w-10 h-10 rounded-md bg-fill flex items-center justify-center text-lg">
                     {game.status === "live" ? "🔴" : game.status === "ready" ? "🟢" : "📝"}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -153,7 +153,7 @@ export default function DashboardPage() {
                     </div>
                   </div>
                   <span
-                    className={`px-2.5 py-1 rounded-[2px] text-xs font-medium ${
+                    className={`px-2.5 py-1 rounded-md text-xs font-medium ${
                       statusColors[game.status] || ""
                     }`}
                   >
@@ -167,14 +167,14 @@ export default function DashboardPage() {
 
         {/* Quick Actions */}
         <div className="space-y-4">
-          <div className="bg-card border border-rule rounded-[2px] p-5">
+          <div className="bg-card border border-rule rounded-md p-5">
             <h2 className="font-semibold mb-4">Quick Actions</h2>
             <div className="space-y-3">
               <Link
                 href="/dashboard/games/new"
-                className="flex items-center gap-3 p-3 rounded-[2px] bg-fill hover:bg-fill transition-colors"
+                className="flex items-center gap-3 p-3 rounded-md bg-fill hover:bg-fill transition-colors"
               >
-                <div className="w-9 h-9 rounded-[2px] bg-leaf/12 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-md bg-leaf/12 flex items-center justify-center">
                   <Plus className="w-4 h-4 text-leaf-deep" />
                 </div>
                 <div>
@@ -186,9 +186,9 @@ export default function DashboardPage() {
               {recentGames[0] && (
                 <Link
                   href={`/dashboard/games/${recentGames[0].id}/live`}
-                  className="flex items-center gap-3 p-3 rounded-[2px] bg-fill hover:bg-fill transition-colors"
+                  className="flex items-center gap-3 p-3 rounded-md bg-fill hover:bg-fill transition-colors"
                 >
-                  <div className="w-9 h-9 rounded-[2px] bg-sky/12 flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-md bg-sky/12 flex items-center justify-center">
                     <PlayCircle className="w-4 h-4 text-sky-deep" />
                   </div>
                   <div>
@@ -198,8 +198,8 @@ export default function DashboardPage() {
                 </Link>
               )}
 
-              <div className="flex items-center gap-3 p-3 rounded-[2px] bg-fill">
-                <div className="w-9 h-9 rounded-[2px] bg-gold/18 flex items-center justify-center">
+              <div className="flex items-center gap-3 p-3 rounded-md bg-fill">
+                <div className="w-9 h-9 rounded-md bg-gold/18 flex items-center justify-center">
                   <Clock className="w-4 h-4 text-ink" />
                 </div>
                 <div>
@@ -211,7 +211,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Top Concepts Needing Review */}
-          <div className="bg-card border border-rule rounded-[2px] p-5">
+          <div className="bg-card border border-rule rounded-md p-5">
             <h2 className="font-semibold mb-4">Concepts to Reteach</h2>
             {!stats || stats.conceptsToReteach.length === 0 ? (
               <p className="text-sm text-muted">
@@ -225,9 +225,9 @@ export default function DashboardPage() {
                     <div key={concept.concept} className="flex items-center gap-3">
                       <div className="flex-1">
                         <p className="text-sm font-medium">{concept.concept}</p>
-                        <div className="mt-1 h-1.5 bg-fill rounded-[2px] overflow-hidden">
+                        <div className="mt-1 h-1.5 bg-fill rounded-md overflow-hidden">
                           <div
-                            className="h-full rounded-[2px]"
+                            className="h-full rounded-md"
                             style={{
                               width: `${concept.accuracy}%`,
                               backgroundColor:

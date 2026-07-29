@@ -57,9 +57,9 @@ export default function AnalyticsPage() {
         ].map(({ label, value, icon: Icon, color, bg }) => (
           <div
             key={label}
-            className="bg-card border border-rule rounded-[2px] p-5"
+            className="bg-card border border-rule rounded-md p-5"
           >
-            <div className={`w-10 h-10 rounded-[2px] ${bg} flex items-center justify-center mb-3`}>
+            <div className={`w-10 h-10 rounded-md ${bg} flex items-center justify-center mb-3`}>
               <Icon className={`w-5 h-5 ${color}`} />
             </div>
             <p className="text-2xl font-bold">{value}</p>
@@ -70,7 +70,7 @@ export default function AnalyticsPage() {
 
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Concept Accuracy Breakdown */}
-        <div className="bg-card border border-rule rounded-[2px] p-6">
+        <div className="bg-card border border-rule rounded-md p-6">
           <h2 className="font-semibold mb-5 flex items-center gap-2">
             <BookOpen className="w-4 h-4 text-sky-deep" />
             Concept Mastery
@@ -89,9 +89,9 @@ export default function AnalyticsPage() {
                       {c.accuracy}%
                     </span>
                   </div>
-                  <div className="h-3 bg-fill rounded-[2px] overflow-hidden">
+                  <div className="h-3 bg-fill rounded-md overflow-hidden">
                     <div
-                      className="h-full rounded-[2px] transition-all"
+                      className="h-full rounded-md transition-all"
                       style={{
                         width: `${c.accuracy}%`,
                         backgroundColor:
@@ -109,7 +109,7 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Score Distribution */}
-        <div className="bg-card border border-rule rounded-[2px] p-6">
+        <div className="bg-card border border-rule rounded-md p-6">
           <h2 className="font-semibold mb-5 flex items-center gap-2">
             <BarChart3 className="w-4 h-4 text-sky-deep" />
             Score Distribution
@@ -143,7 +143,7 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Most Missed Questions */}
-        <div className="bg-card border border-rule rounded-[2px] p-6">
+        <div className="bg-card border border-rule rounded-md p-6">
           <h2 className="font-semibold mb-5 flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-brick-deep" />
             Most Missed Questions
@@ -152,7 +152,7 @@ export default function AnalyticsPage() {
             {analytics.mostMissedQuestions.map(({ question, missRate }, i) => (
               <div
                 key={question.id}
-                className="p-4 rounded-[2px] bg-fill border border-rule"
+                className="p-4 rounded-md bg-fill border border-rule"
               >
                 <div className="flex items-start gap-3">
                   <span className="text-xs font-mono text-muted mt-0.5">
@@ -183,7 +183,7 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Student Performance */}
-        <div className="bg-card border border-rule rounded-[2px] p-6">
+        <div className="bg-card border border-rule rounded-md p-6">
           <h2 className="font-semibold mb-5 flex items-center gap-2">
             <Users className="w-4 h-4 text-sky-deep" />
             Student Performance
@@ -193,7 +193,7 @@ export default function AnalyticsPage() {
               (player, i) => (
                 <div
                   key={player.studentId}
-                  className="flex items-center gap-3 p-3 rounded-[2px] hover:bg-fill transition-colors"
+                  className="flex items-center gap-3 p-3 rounded-md hover:bg-fill transition-colors"
                 >
                   <span className="text-xs font-mono text-muted w-5">
                     {i + 1}
@@ -211,9 +211,9 @@ export default function AnalyticsPage() {
                     <p className="text-sm font-medium truncate">
                       {player.displayName}
                     </p>
-                    <div className="mt-1 h-1.5 bg-fill rounded-[2px] overflow-hidden">
+                    <div className="mt-1 h-1.5 bg-fill rounded-md overflow-hidden">
                       <div
-                        className="h-full rounded-[2px]"
+                        className="h-full rounded-md"
                         style={{
                           width: `${player.accuracy}%`,
                           backgroundColor:

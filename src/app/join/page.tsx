@@ -107,7 +107,7 @@ export default function JoinPage() {
         </div>
 
         {/* Join Card */}
-        <div className="bg-surface border border-raised rounded-[2px] p-8">
+        <div className="bg-surface border border-raised rounded-md p-8">
           {/* Game Code Input */}
           <div className="mb-6">
             <label className="block text-sm font-medium mb-3">Game Code</label>
@@ -121,7 +121,7 @@ export default function JoinPage() {
                   value={char}
                   onChange={(e) => handleCodeInput(i, e.target.value)}
                   onKeyDown={(e) => handleKeyDown(i, e)}
-                  className="w-12 h-14 rounded-[2px] bg-raised border border-dim/30 text-center text-2xl font-bold text-chalk focus:outline-none focus:border-correct transition-colors uppercase"
+                  className="w-12 h-14 rounded-md bg-raised border border-dim/30 text-center text-2xl font-bold text-chalk focus:outline-none focus:border-correct transition-colors uppercase"
                 />
               ))}
             </div>
@@ -139,12 +139,12 @@ export default function JoinPage() {
               <input
                 type="text"
                 value={displayName}
-                className="flex-1 px-4 py-2.5 rounded-[2px] bg-raised border border-dim/30 text-sm focus:outline-none focus:border-correct/40 transition-colors"
+                className="flex-1 px-4 py-2.5 rounded-md bg-raised border border-dim/30 text-sm focus:outline-none focus:border-correct/40 transition-colors"
                 readOnly
               />
               <button
                 onClick={handleRandomName}
-                className="px-3 py-2.5 rounded-[2px] bg-raised border border-dim/30 text-xs font-medium text-dim hover:text-chalk transition-colors"
+                className="px-3 py-2.5 rounded-md bg-raised border border-dim/30 text-xs font-medium text-dim hover:text-chalk transition-colors"
                 title="Get a new random name"
               >
                 🎲
@@ -159,7 +159,7 @@ export default function JoinPage() {
           <button
             onClick={handleJoin}
             disabled={checking}
-            className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-[2px] bg-correct text-on-dusk font-bold text-base hover:bg-correct/15 transition-all disabled:opacity-40"
+            className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-correct text-on-dusk font-bold text-base hover:bg-correct/15 transition-all disabled:opacity-40"
           >
             {checking ? (
               <>

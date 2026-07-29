@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mastery Arcade — palette &amp; mascot candidates</title>
+<style>
+  :root{
+    --paper:#FAF5E4; --card:#FFFFFF; --fill:#F0E9D2; --rule:#C7BA92;
+    --ink:#22301C; --muted:#5A6B4A;
+    --grass:#4E7A2A; --chartreuse:#B7D14A; --marigold:#F2B733;
+    --tomato:#C4402A; --cobalt:#2C6BA8; --blossom:#F4A7BB; --teal:#26766B;
+    --ground:#1C2C18; --surface:#26381F; --raised:#32492A;
+    --chalk:#F4EFE0; --dim:#9DAE8C; --beacon:#F5C451;
+    --correct:#8FCB5E; --missed:#EE8A6E;
+    --radius:14px; --radius-sm:8px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:2.5rem 1.25rem 5rem;
+    background:var(--paper); color:var(--ink);
+    font-family:ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,sans-serif;
+    font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+  .wrap{max-width:1040px;margin:0 auto}
+  h1{font-size:clamp(1.7rem,4vw,2.6rem);margin:0 0 .25rem;letter-spacing:-.01em}
+  .sub{color:var(--muted);margin:0 0 2.5rem;max-width:60ch}
+  h2{font-size:.6875rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+     color:var(--muted);margin:3rem 0 1rem;padding-bottom:.5rem;border-bottom:2px solid var(--rule)}
+  h2:first-of-type{margin-top:1rem}
+
+  /* ---------- swatches ---------- */
+  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.75rem}
+  .sw{border-radius:var(--radius);border:2px solid var(--ink);overflow:hidden}
+  .sw .chip{height:78px;display:flex;align-items:flex-end;padding:.5rem .625rem;font-weight:700;font-size:.9rem}
+  .sw .meta{background:var(--card);border-top:2px solid var(--ink);padding:.45rem .625rem;font-size:.72rem;color:var(--muted)}
+  .sw .meta b{display:block;color:var(--ink);font-size:.8rem;font-weight:700}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.95em}
+
+  /* ---------- mascots ---------- */
+  .mascots{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.25rem}
+  .m{background:var(--card);border:2px solid var(--ink);border-radius:var(--radius);overflow:hidden;
+     display:flex;flex-direction:column}
+  .m .stage{padding:0;line-height:0}
+  .m svg{width:100%;height:auto;display:block}
+  .m .body{padding:.9rem 1rem 1.1rem;border-top:2px solid var(--ink);flex:1}
+  .m h3{margin:0 0 .15rem;font-size:1.15rem;display:flex;align-items:center;gap:.4rem}
+  .m .why{margin:.5rem 0 0;font-size:.86rem;color:var(--muted)}
+  .m .why b{color:var(--ink)}
+  .pick{display:inline-block;background:var(--chartreuse);color:var(--ink);
+        border:2px solid var(--ink);border-radius:99px;padding:.05rem .5rem;
+        font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;vertical-align:middle}
+  .tag{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+  /* ---------- dusk demo ---------- */
+  .dusk{background:var(--ground);border:2px solid var(--ink);border-radius:var(--radius);
+        padding:1.75rem;color:var(--chalk)}
+  .dusk .q{font-size:clamp(1.35rem,3vw,2rem);line-height:1.2;margin:0 0 1.25rem;max-width:30ch}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.75rem}
+  .tile{background:var(--surface);border:2px solid var(--raised);border-radius:var(--radius-sm);
+        padding:.8rem .9rem;display:flex;align-items:center;gap:.6rem;font-size:1rem}
+  .tile .k{font-family:ui-monospace,Menlo,monospace;font-weight:700;border:2px solid currentColor;
+           border-radius:6px;width:1.7em;height:1.7em;display:grid;place-items:center;font-size:.85rem;flex:none}
+  .tile.ok{border-color:var(--correct);border-width:4px;color:var(--correct)}
+  .tile.no{border-color:var(--missed);border-width:2px;color:var(--missed)}
+  .tile .state{margin-left:auto;font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+  .grey{filter:grayscale(1)}
+  .note{background:var(--fill);border:2px solid var(--rule);border-radius:var(--radius);
+        padding:1rem 1.15rem;font-size:.88rem;margin-top:1rem}
+  .note b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Mastery Arcade — palette &amp; mascot candidates</h1>
+  <p class="sub">Companion to <code>docs/BRAND_GUIDE.md</code>, derived from Amanda's Pinterest
+  board. Pick a mascot; everything else here is already contrast-checked.</p>
+
+  <h2>Daylight — teacher surfaces</h2>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:#FAF5E4;color:#22301C">Paper</div>
+      <div class="meta"><b>#FAF5E4</b>page ground · warm cream</div></div>
+    <div class="sw"><div class="chip" style="background:#FFFFFF;color:#22301C">Card</div>
+      <div class="meta"><b>#FFFFFF</b>content containers</div></div>
+    <div class="sw"><div class="chip" style="background:#22301C;color:#FAF5E4">Ink</div>
+      <div class="meta"><b>#22301C</b>text · 12.8:1 on paper</div></div>
+    <div class="sw"><div class="chip" style="background:#5A6B4A;color:#fff">Muted</div>
+      <div class="meta"><b>#5A6B4A</b>secondary · 5.3:1</div></div>
+    <div class="sw"><div class="chip" style="background:#4E7A2A;color:#fff">Grass</div>
+      <div class="meta"><b>#4E7A2A</b>primary · white 5.1:1</div></div>
+    <div class="sw"><div class="chip" style="background:#B7D14A;color:#22301C">Chartreuse</div>
+      <div class="meta"><b>#B7D14A</b>highlight fill · ink 8.1:1</div></div>
+    <div class="sw"><div class="chip" style="background:#F2B733;color:#22301C">Marigold</div>
+      <div class="meta"><b>#F2B733</b>points &amp; streaks · ink 7.7:1</div></div>
+    <div class="sw"><div class="chip" style="background:#C4402A;color:#fff">Tomato</div>
+      <div class="meta"><b>#C4402A</b>errors &amp; delete · white 5.1:1</div></div>
+    <div class="sw"><div class="chip" style="background:#2C6BA8;color:#fff">Cobalt</div>
+      <div class="meta"><b>#2C6BA8</b>secondary · white 5.6:1</div></div>
+    <div class="sw"><div class="chip" style="background:#F4A7BB;color:#22301C">Blossom</div>
+      <div class="meta"><b>#F4A7BB</b>illustration only · ink 7.4:1</div></div>
+    <div class="sw"><div class="chip" style="background:#26766B;color:#fff">Teal</div>
+      <div class="meta"><b>#26766B</b>illustration only · white 5.4:1</div></div>
+  </div>
+
+  <h2>Dusk — projected game surfaces</h2>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:#1C2C18;color:#F4EFE0">Ground</div>
+      <div class="meta"><b>#1C2C18</b>deep warm green, never black</div></div>
+    <div class="sw"><div class="chip" style="background:#26381F;color:#F4EFE0">Surface</div>
+      <div class="meta"><b>#26381F</b>answer tiles</div></div>
+    <div class="sw"><div class="chip" style="background:#F4EFE0;color:#1C2C18">Chalk</div>
+      <div class="meta"><b>#F4EFE0</b>questions · 12.8:1</div></div>
+    <div class="sw"><div class="chip" style="background:#9DAE8C;color:#1C2C18">Dim</div>
+      <div class="meta"><b>#9DAE8C</b>metadata · 6.2:1</div></div>
+    <div class="sw"><div class="chip" style="background:#F5C451;color:#1C2C18">Beacon</div>
+      <div class="meta"><b>#F5C451</b>timer &amp; game code · 9.1:1</div></div>
+    <div class="sw"><div class="chip" style="background:#8FCB5E;color:#1C2C18">Correct</div>
+      <div class="meta"><b>#8FCB5E</b>6.5:1 on surface</div></div>
+    <div class="sw"><div class="chip" style="background:#EE8A6E;color:#1C2C18">Missed</div>
+      <div class="meta"><b>#EE8A6E</b>5.1:1 on surface</div></div>
+  </div>
+
+  <h2>Mascot candidates — pick one</h2>
+  <div class="mascots">
+
+    <!-- ================= TURTLE ================= -->
+    <div class="m">
+      <div class="stage">
+        <svg viewBox="0 0 240 190" xmlns="http://www.w3.org/2000/svg" role="img"
+             aria-label="Sketch of a smiling turtle with a patterned shell on a pink ground">
+          <defs>
+            <filter id="rough-t" x="-15%" y="-15%" width="130%" height="130%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="7" result="n"/>
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+          </defs>
+          <rect width="240" height="190" fill="#F4A7BB"/>
+          <g filter="url(#rough-t)" stroke="#22301C" stroke-width="4.5"
+             stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <!-- feet -->
+            <path d="M78 138 q-13 4 -14 14 q0 8 12 7 q11 -1 14 -9" fill="#7FB86A"/>
+            <path d="M150 140 q13 3 15 13 q1 8 -11 8 q-11 -1 -15 -9" fill="#7FB86A"/>
+            <!-- tail -->
+            <path d="M182 122 q14 3 20 12 q-11 3 -22 -2" fill="#7FB86A"/>
+            <!-- neck + head -->
+            <path d="M72 122 q-26 -2 -40 -20 q-14 -20 4 -34 q20 -14 38 2 q12 11 12 28" fill="#7FB86A"/>
+            <!-- shell -->
+            <path d="M56 132 q-4 -56 44 -70 q30 -9 56 3 q34 15 30 67 q-33 11 -66 10 q-38 -1 -64 -10 z"
+                  fill="#3E8C4E"/>
+            <!-- shell pattern: concentric squares, from pin 26 -->
+            <g stroke-width="3.5">
+              <path d="M84 112 q-3 -22 8 -32 q11 -9 24 -3 q11 6 8 21 q-3 12 -14 12 q-9 0 -8 -9 q1 -6 7 -5"/>
+              <path d="M140 116 q-2 -20 9 -27 q12 -7 20 3 q7 9 1 20 q-5 8 -12 5 q-5 -3 -2 -8"/>
+            </g>
+            <!-- eye -->
+            <circle cx="52" cy="84" r="11" fill="#F4EFE0"/>
+            <circle cx="49" cy="86" r="5" fill="#22301C" stroke="none"/>
+            <!-- brow — the unhurried part -->
+            <path d="M40 70 q12 -6 24 -1" stroke-width="4"/>
+            <!-- smile -->
+            <path d="M36 104 q13 11 26 1" stroke-width="4.5"/>
+          </g>
+        </svg>
+      </div>
+      <div class="body">
+        <h3>Turtle <span class="pick">Recommended</span></h3>
+        <div class="tag">Steady · unhurried · gets there</div>
+        <p class="why"><b>For:</b> the only candidate whose personality <i>is</i> the product's
+        argument — slow is fine, arriving is the point. The shell is a natural progress meter and a
+        natural badge shape, and the silhouette survives 16px.
+        <br><b>Against:</b> the least "arcade" of the four.</p>
+      </div>
+    </div>
+
+    <!-- ================= FROG ================= -->
+    <div class="m">
+      <div class="stage">
+        <svg viewBox="0 0 240 190" xmlns="http://www.w3.org/2000/svg" role="img"
+             aria-label="Sketch of a grinning frog in sunglasses on a rust ground">
+          <defs>
+            <filter id="rough-f" x="-15%" y="-15%" width="130%" height="130%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="3" result="n"/>
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+          </defs>
+          <rect width="240" height="190" fill="#C4402A"/>
+          <g filter="url(#rough-f)" stroke="#22301C" stroke-width="4.5"
+             stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <!-- back legs -->
+            <path d="M56 150 q-16 -2 -22 8 q14 6 26 2" fill="#5FA83F"/>
+            <path d="M184 150 q16 -2 22 8 q-14 6 -26 2" fill="#5FA83F"/>
+            <!-- body -->
+            <path d="M120 58 q52 0 58 50 q4 42 -58 44 q-62 2 -58 -44 q4 -50 58 -50 z" fill="#5FA83F"/>
+            <!-- belly -->
+            <path d="M120 108 q30 0 30 22 q0 18 -30 18 q-30 0 -30 -18 q0 -22 30 -22 z" fill="#D9E8A8"/>
+            <!-- eye bumps -->
+            <circle cx="92" cy="58" r="21" fill="#5FA83F"/>
+            <circle cx="148" cy="58" r="21" fill="#5FA83F"/>
+            <!-- sunglasses -->
+            <g fill="#22301C" stroke-width="3.5">
+              <path d="M74 54 q18 -8 34 0 q2 16 -16 17 q-17 1 -18 -17 z"/>
+              <path d="M132 54 q18 -8 34 0 q-1 18 -18 17 q-18 -1 -16 -17 z"/>
+            </g>
+            <path d="M108 55 q12 -3 24 0" stroke-width="4"/>
+            <!-- grin -->
+            <path d="M92 96 q28 22 56 0" stroke-width="5"/>
+            <!-- front feet -->
+            <path d="M92 152 q-10 6 -2 10 q9 4 14 -6" fill="#5FA83F"/>
+            <path d="M148 152 q10 6 2 10 q-9 4 -14 -6" fill="#5FA83F"/>
+          </g>
+        </svg>
+      </div>
+      <div class="body">
+        <h3>Frog</h3>
+        <div class="tag">Cheerful · springy · a show-off</div>
+        <p class="why"><b>For:</b> the single most charming pin on the board. A jump is a great
+        correct-answer animation and costs nothing.
+        <br><b>Against:</b> frog-as-education-mascot is well-trodden ground.</p>
+      </div>
+    </div>
+
+    <!-- ================= COW ================= -->
+    <div class="m">
+      <div class="stage">
+        <svg viewBox="0 0 240 190" xmlns="http://www.w3.org/2000/svg" role="img"
+             aria-label="Sketch of a deadpan cow's head on a cobalt ground">
+          <defs>
+            <filter id="rough-c" x="-15%" y="-15%" width="130%" height="130%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="11" result="n"/>
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+          </defs>
+          <rect width="240" height="190" fill="#2C6BA8"/>
+          <g filter="url(#rough-c)" stroke="#22301C" stroke-width="4.5"
+             stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <!-- ears -->
+            <path d="M62 62 q-30 -12 -38 2 q-4 14 20 18 q14 2 22 -6" fill="#F4EFE0"/>
+            <path d="M178 62 q30 -12 38 2 q4 14 -20 18 q-14 2 -22 -6" fill="#F4EFE0"/>
+            <!-- horns -->
+            <path d="M88 36 q-14 -22 0 -30 q12 -6 14 10 q2 10 -2 18" fill="#F2B733"/>
+            <path d="M152 36 q14 -22 0 -30 q-12 -6 -14 10 q-2 10 2 18" fill="#F2B733"/>
+            <!-- head -->
+            <path d="M120 30 q60 0 60 56 q0 62 -60 62 q-60 0 -60 -62 q0 -56 60 -56 z" fill="#F4EFE0"/>
+            <!-- spot -->
+            <path d="M78 60 q22 -14 30 4 q6 18 -12 22 q-20 4 -22 -10 q-1 -10 4 -16 z" fill="#22301C" stroke="none"/>
+            <!-- eyes -->
+            <circle cx="98" cy="78" r="13" fill="#FFFFFF"/>
+            <circle cx="146" cy="78" r="13" fill="#FFFFFF"/>
+            <circle cx="100" cy="81" r="5.5" fill="#22301C" stroke="none"/>
+            <circle cx="148" cy="81" r="5.5" fill="#22301C" stroke="none"/>
+            <!-- muzzle -->
+            <path d="M120 96 q34 0 34 24 q0 22 -34 22 q-34 0 -34 -22 q0 -24 34 -24 z" fill="#F4A7BB"/>
+            <ellipse cx="106" cy="114" rx="5" ry="7" fill="#22301C" stroke="none"/>
+            <ellipse cx="134" cy="114" rx="5" ry="7" fill="#22301C" stroke="none"/>
+            <path d="M106 130 q14 8 28 0" stroke-width="4"/>
+          </g>
+        </svg>
+      </div>
+      <div class="body">
+        <h3>Cow</h3>
+        <div class="tag">Deadpan · patient · mildly unimpressed</div>
+        <p class="why"><b>For:</b> funniest of the four, and the deadpan is genuinely disarming
+        right when a student has got something wrong.
+        <br><b>Against:</b> hardest to draw small; the spots fight with patterned grounds.</p>
+      </div>
+    </div>
+
+    <!-- ================= ALLIGATOR ================= -->
+    <div class="m">
+      <div class="stage">
+        <svg viewBox="0 0 240 190" xmlns="http://www.w3.org/2000/svg" role="img"
+             aria-label="Sketch of an alligator on a marigold ground">
+          <defs>
+            <filter id="rough-a" x="-15%" y="-15%" width="130%" height="130%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="19" result="n"/>
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+          </defs>
+          <rect width="240" height="190" fill="#F2B733"/>
+          <g filter="url(#rough-a)" stroke="#22301C" stroke-width="4.5"
+             stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <!-- tail -->
+            <path d="M186 108 q34 -6 44 -34 q-26 -2 -44 14" fill="#2F6B34"/>
+            <!-- body -->
+            <path d="M34 100 q0 -26 34 -28 l104 0 q22 2 22 24 q0 24 -24 26 l-104 0 q-32 -2 -32 -22 z"
+                  fill="#2F6B34"/>
+            <!-- back ridge, zigzag -->
+            <path d="M60 74 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14"
+                  fill="#2F6B34" stroke-width="4"/>
+            <!-- legs -->
+            <path d="M62 124 q-4 16 6 18 q10 1 10 -16" fill="#2F6B34"/>
+            <path d="M112 124 q-4 16 6 18 q10 1 10 -16" fill="#2F6B34"/>
+            <path d="M162 124 q-4 16 6 18 q10 1 10 -16" fill="#2F6B34"/>
+            <!-- snout -->
+            <path d="M34 92 q-24 2 -24 12 q0 10 24 12" fill="#2F6B34"/>
+            <!-- teeth -->
+            <path d="M14 104 l7 -6 l4 6 l7 -6 l4 6 l7 -6 l4 6" fill="#F4EFE0" stroke-width="3"/>
+            <!-- eye -->
+            <circle cx="52" cy="80" r="12" fill="#F4EFE0"/>
+            <circle cx="54" cy="82" r="5" fill="#22301C" stroke="none"/>
+            <!-- star, from the pin -->
+            <path d="M126 96 l5 -14 l5 14 l14 5 l-14 5 l-5 14 l-5 -14 l-14 -5 z"
+                  fill="#F5C451" stroke-width="3.5"/>
+          </g>
+        </svg>
+      </div>
+      <div class="body">
+        <h3>Alligator</h3>
+        <div class="tag">Bold · toothy · up for it</div>
+        <p class="why"><b>For:</b> the best game-show energy, and folding itself into shapes is a
+        real visual signature you could build a whole system on.
+        <br><b>Against:</b> teeth read as threatening at small sizes to younger students.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <h2>The greyscale problem — why letters and words stay</h2>
+  <div class="dusk">
+    <p class="q">Which layer of the atmosphere contains the ozone layer?</p>
+    <div class="tiles">
+      <div class="tile ok"><span class="k">B</span> Stratosphere <span class="state">Correct</span></div>
+      <div class="tile no"><span class="k">C</span> Mesosphere <span class="state">Missed</span></div>
+    </div>
+  </div>
+  <div class="dusk grey" style="margin-top:.75rem">
+    <p class="q">The same thing, with all colour removed</p>
+    <div class="tiles">
+      <div class="tile ok"><span class="k">B</span> Stratosphere <span class="state">Correct</span></div>
+      <div class="tile no"><span class="k">C</span> Mesosphere <span class="state">Missed</span></div>
+    </div>
+  </div>
+  <div class="note">
+    <b>Correct (#8FCB5E) and Missed (#EE8A6E) contrast with each other at just 1.28:1 in
+    greyscale</b> — near-identical to a colourblind student. That can't be fixed without dropping
+    Missed below the AA legibility floor, so it isn't fixed: instead every state carries a
+    <b>letter</b>, a <b>word</b>, and a <b>border weight</b> as well as a hue. Roughly 1 in 12 boys
+    is colourblind — one or two students in every class, every game. Scroll between the two panels
+    above: the second one still works.
+  </div>
+
+</div>
+</body>
+</html>

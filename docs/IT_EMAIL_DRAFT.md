@@ -1,5 +1,10 @@
 # Email to send your school's tech department
 
+> **This is Step 0 of [SETUP.md](SETUP.md) (Milestone M1).** Decision deadline: if there's no
+> workable answer by **~August 12**, we build the fallback — teacher-generated username + PIN
+> ([STUDENT_IDENTITY.md](STUDENT_IDENTITY.md)) — so late-August first use isn't at risk. Google
+> sign-in can still be switched on later whenever approval comes through.
+
 **Send this now**, even though nothing is broken yet. It's the only item on the whole project with a
 waiting period we don't control — if the answer is "no" or "that takes six weeks," we need to know
 early enough to work around it. Everything else is code we can finish on our own schedule.
@@ -51,8 +56,8 @@ Amanda Whitman
 |---|---|
 | **"Yes, that's allowed"** | Nothing to do. Students sign in with one tap on a Chromebook, since they're already signed in there. |
 | **"Yes, but it needs approval first"** | Start that process immediately and ask how long it takes. Tell me the timeline and I'll plan around it. |
-| **"No / not for third-party apps"** | The app already handles this. Students play with an auto-assigned nickname instead — the lesson still runs exactly the same. What we lose is progress tracking tied to a named student across games. |
-| **No reply before game day** | Same as "no" — we run on nicknames and turn sign-in on later. |
+| **"No / not for third-party apps"** | We build the fallback: the app generates a username + 4-digit PIN per student (you can view and print them). Progress tracking still works — students just type a PIN instead of tapping their Google account. |
+| **No reply by ~Aug 12** | Same as "no" — we build username + PIN, and switch Google sign-in on later if approval ever comes. |
 
 **You are not blocked either way.** This email is about getting the better version, not the working
 version. Forward me whatever they say and I'll adjust.

@@ -107,14 +107,14 @@ export default function MatchingPage() {
             <div className="flex gap-2 justify-center">
               <button
                 onClick={reset}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-[2px] border border-rule text-sm hover:bg-fill"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-md border border-rule text-sm hover:bg-fill"
               >
                 <RotateCcw className="w-4 h-4" />
                 Go again
               </button>
               <Link
                 href={`/study/${playerId}`}
-                className="px-4 py-2 rounded-[2px] bg-leaf text-on-leaf font-medium text-sm hover:bg-leaf-hover"
+                className="px-4 py-2 rounded-md bg-leaf text-on-leaf font-medium text-sm hover:bg-leaf-hover"
               >
                 Back to study plan
               </Link>
@@ -136,7 +136,7 @@ export default function MatchingPage() {
                       key={p.term}
                       onClick={() => !isSolved && setPickedTerm(p.term)}
                       disabled={isSolved}
-                      className={`w-full p-3 rounded-[2px] border text-left text-sm transition-colors ${
+                      className={`w-full p-3 rounded-md border text-left text-sm transition-colors ${
                         isSolved
                           ? "border-rule bg-fill text-muted line-through"
                           : isPicked
@@ -162,7 +162,7 @@ export default function MatchingPage() {
                       key={p.definition}
                       onClick={() => !isSolved && pickDefinition(p.definition)}
                       disabled={isSolved || !pickedTerm}
-                      className={`w-full p-3 rounded-[2px] border text-left text-sm transition-colors ${
+                      className={`w-full p-3 rounded-md border text-left text-sm transition-colors ${
                         isSolved
                           ? "border-rule bg-fill text-muted line-through"
                           : isWrong

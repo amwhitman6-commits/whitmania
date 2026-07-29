@@ -155,7 +155,7 @@ export default function LiveGamePage() {
         <div className="flex items-center gap-3">
           <Link
             href={`/dashboard/games/${gameId}`}
-            className="p-1.5 rounded-[2px] hover:bg-raised text-dim"
+            className="p-1.5 rounded-md hover:bg-raised text-dim"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
@@ -189,14 +189,14 @@ export default function LiveGamePage() {
         {/* ───── LOBBY ───── */}
         {state.phase === "lobby" && (
           <div className="text-center max-w-xl mx-auto w-full">
-            <div className="bg-surface border border-raised rounded-[2px] p-8 mb-6">
+            <div className="bg-surface border border-raised rounded-md p-8 mb-6">
               <p className="text-dim text-sm mb-2">Join at</p>
               <p className="text-lg text-dim mb-3 font-medium">{joinUrl}</p>
               <div className="flex justify-center gap-2 mb-6">
                 {state.sessionCode.split("").map((char, i) => (
                   <div
                     key={i}
-                    className="w-14 h-16 rounded-[2px] bg-raised border border-dim/30 flex items-center justify-center text-3xl font-bold text-chalk font-mono"
+                    className="w-14 h-16 rounded-md bg-raised border border-dim/30 flex items-center justify-center text-3xl font-bold text-chalk font-mono"
                   >
                     {char}
                   </div>
@@ -233,7 +233,7 @@ export default function LiveGamePage() {
             <button
               onClick={() => run(() => startSession(state.sessionId))}
               disabled={busy}
-              className="flex items-center gap-2 px-8 py-3.5 rounded-[2px] bg-correct text-on-dusk font-bold text-base mx-auto disabled:opacity-40 hover:bg-correct/15 transition-all"
+              className="flex items-center gap-2 px-8 py-3.5 rounded-md bg-correct text-on-dusk font-bold text-base mx-auto disabled:opacity-40 hover:bg-correct/15 transition-all"
             >
               <PlayCircle className="w-5 h-5" />
               Start Game
@@ -299,7 +299,7 @@ export default function LiveGamePage() {
               />
             </div>
 
-            <div className="bg-surface border border-raised rounded-[2px] p-8 mb-6">
+            <div className="bg-surface border border-raised rounded-md p-8 mb-6">
               <p className="text-xs text-dim mb-2 uppercase tracking-wide">
                 Question {state.currentQuestionIndex + 1}
               </p>
@@ -316,7 +316,7 @@ export default function LiveGamePage() {
                   return (
                     <div
                       key={opt}
-                      className={`p-4 rounded-[2px] border flex items-center gap-3 font-medium transition-colors ${
+                      className={`p-4 rounded-md border flex items-center gap-3 font-medium transition-colors ${
                         isCorrect
                           ? "border-correct bg-correct/15 text-correct"
                           : dimmed
@@ -324,7 +324,7 @@ export default function LiveGamePage() {
                           : OPTION_STYLES[i % OPTION_STYLES.length]
                       }`}
                     >
-                      <span className="w-6 h-6 rounded-[2px] bg-black/20 flex items-center justify-center text-xs font-bold shrink-0">
+                      <span className="w-6 h-6 rounded-md bg-black/20 flex items-center justify-center text-xs font-bold shrink-0">
                         {OPTION_LETTERS[i]}
                       </span>
                       <span className="flex-1 text-left">{opt}</span>
@@ -357,7 +357,7 @@ export default function LiveGamePage() {
                   )
                 }
                 disabled={busy}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-[2px] font-semibold text-sm border disabled:opacity-40 ${
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-md font-semibold text-sm border disabled:opacity-40 ${
                   paused
                     ? "bg-correct text-on-dusk border-transparent"
                     : "bg-beacon/15 text-beacon border-beacon/40"
@@ -378,7 +378,7 @@ export default function LiveGamePage() {
               <button
                 onClick={() => run(() => skipPhase(state.sessionId))}
                 disabled={busy}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-[2px] bg-raised border border-dim/30 text-dim font-semibold text-sm disabled:opacity-40 hover:text-chalk"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-md bg-raised border border-dim/30 text-dim font-semibold text-sm disabled:opacity-40 hover:text-chalk"
               >
                 <SkipForward className="w-4 h-4" />
                 {state.phase === "question" ? "Reveal now" : "Next now"}
@@ -386,7 +386,7 @@ export default function LiveGamePage() {
               <button
                 onClick={() => run(() => closeSession(state.sessionId))}
                 disabled={busy}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-[2px] border border-raised text-dim font-semibold text-sm disabled:opacity-40 hover:text-missed"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-md border border-raised text-dim font-semibold text-sm disabled:opacity-40 hover:text-missed"
               >
                 <Power className="w-4 h-4" />
                 End
@@ -430,14 +430,14 @@ export default function LiveGamePage() {
             <div className="flex justify-center gap-3 mt-8">
               <Link
                 href={`/dashboard/games/${gameId}`}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-[2px] border border-raised text-dim text-sm font-medium hover:bg-raised"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-md border border-raised text-dim text-sm font-medium hover:bg-raised"
               >
                 <BarChart3 className="w-4 h-4" />
                 View Analytics
               </Link>
               <Link
                 href="/dashboard"
-                className="flex items-center gap-2 px-5 py-2.5 rounded-[2px] bg-correct text-on-dusk font-semibold text-sm"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-md bg-correct text-on-dusk font-semibold text-sm"
               >
                 Back to Dashboard
               </Link>
@@ -458,7 +458,7 @@ function Leaderboard({ players }: { players: LivePlayer[] }) {
         return (
           <div
             key={p.id}
-            className={`flex items-center gap-3 p-3 rounded-[2px] ${
+            className={`flex items-center gap-3 p-3 rounded-md ${
               i === 0
                 ? "bg-beacon/15 border border-beacon/40"
                 : "bg-surface border border-raised"

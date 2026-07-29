@@ -4,6 +4,16 @@ The live app's backend source is lost, but every function the frontend calls was
 deployed JS bundle (`salvage/live-frontend-bundle.pretty.js`). This is the contract a rebuilt backend
 must satisfy, whichever stack we use.
 
+> **Known gaps (found 2026-07-29 on a deeper bundle pass):** this doc missed four modules the
+> bundle demonstrably calls — **`skillGroups`** (`generate`, `listByClass`), **`assignments`**
+> (`create`), **`studentPortal`** (`getTasks`/`createTask`/`toggleTask`/`deleteTask`/
+> `getAssignmentsForStudent`/`syncAssignmentTasks`), and **`seed`** (`seedDemoData`, `clearAll`).
+> Consequently the rebuilt schema lacks `assignments`, `skill_groups`, and `student_tasks`
+> tables. The **canonical rebuild specs** for these now live in
+> [CLASSES_AND_GROUPS.md](CLASSES_AND_GROUPS.md) and
+> [STUDY_PLANS_AND_PRACTICE.md](STUDY_PLANS_AND_PRACTICE.md) — this doc stays as the historical
+> record.
+
 ## Tables (inferred)
 
 `games`, `questions`, `concepts`, `sourceDocuments`, `sessions` (live game sessions), `players`,

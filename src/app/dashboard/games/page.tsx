@@ -61,7 +61,7 @@ export default function GamesListPage() {
         </div>
         <Link
           href="/dashboard/games/new"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[2px] bg-leaf-deep text-on-leaf font-semibold text-sm hover:bg-leaf-hover transition-all"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-leaf-deep text-on-leaf font-semibold text-sm hover:bg-leaf-hover transition-all"
         >
           <Plus className="w-4 h-4" />
           Create Game
@@ -77,7 +77,7 @@ export default function GamesListPage() {
             placeholder="Search games or tags..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-[2px] bg-card border border-rule text-sm placeholder:text-muted focus:outline-none focus:border-leaf/40 transition-colors"
+            className="w-full pl-10 pr-4 py-2.5 rounded-md bg-card border border-rule text-sm placeholder:text-muted focus:outline-none focus:border-leaf/40 transition-colors"
           />
         </div>
         <div className="flex gap-2 flex-wrap">
@@ -85,7 +85,7 @@ export default function GamesListPage() {
             <button
               key={status}
               onClick={() => setStatusFilter(status)}
-              className={`px-3 py-2 rounded-[2px] text-xs font-medium transition-colors ${
+              className={`px-3 py-2 rounded-md text-xs font-medium transition-colors ${
                 statusFilter === status
                   ? "bg-leaf/12 text-ink border border-leaf/40"
                   : "bg-card border border-rule text-muted hover:text-ink"
@@ -106,7 +106,7 @@ export default function GamesListPage() {
       ) : loading ? (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[...Array(6)].map((_, i) => (
-            <div key={i} className="bg-card rounded-[2px] p-5 h-40 animate-pulse" />
+            <div key={i} className="bg-card rounded-md p-5 h-40 animate-pulse" />
           ))}
         </div>
       ) : filteredGames.length === 0 ? (
@@ -120,7 +120,7 @@ export default function GamesListPage() {
           </p>
           <Link
             href="/dashboard/games/new"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[2px] bg-leaf-deep text-on-leaf font-semibold text-sm"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-leaf-deep text-on-leaf font-semibold text-sm"
           >
             <Plus className="w-4 h-4" />
             Create Game
@@ -132,11 +132,11 @@ export default function GamesListPage() {
             <Link
               key={game.id}
               href={`/dashboard/games/${game.id}`}
-              className="border border-rule transition-colors hover:border-leaf bg-card rounded-[2px] p-5 flex flex-col"
+              className="border border-rule transition-colors hover:border-leaf bg-card rounded-md p-5 flex flex-col"
             >
               <div className="flex items-start justify-between mb-3">
                 <span
-                  className={`px-2.5 py-1 rounded-[2px] text-xs font-medium ${
+                  className={`px-2.5 py-1 rounded-md text-xs font-medium ${
                     statusColors[game.status] || ""
                   }`}
                 >
@@ -180,13 +180,13 @@ export default function GamesListPage() {
                 {game.conceptTags.slice(0, 3).map((tag) => (
                   <span
                     key={tag}
-                    className="px-2 py-0.5 rounded-[2px] bg-fill text-muted text-xs"
+                    className="px-2 py-0.5 rounded-md bg-fill text-muted text-xs"
                   >
                     {tag}
                   </span>
                 ))}
                 {game.conceptTags.length > 3 && (
-                  <span className="px-2 py-0.5 rounded-[2px] bg-fill text-muted text-xs">
+                  <span className="px-2 py-0.5 rounded-md bg-fill text-muted text-xs">
                     +{game.conceptTags.length - 3}
                   </span>
                 )}

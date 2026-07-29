@@ -1,5 +1,23 @@
 # Mastery Arcade — Design System
 
+> **⚠️ Superseded in part (2026-07-29).** Amanda's Pinterest board arrived and
+> **[BRAND_GUIDE.md](BRAND_GUIDE.md) is now the source of truth** for palette, type, corner radius,
+> illustration and mascot. **Read the guide first.**
+>
+> This file is kept, not deleted, because the parts of it that exist for classroom reasons rather
+> than taste reasons all survived the board and are still binding: the two grounds (Daylight /
+> Dusk), the non-negotiable rules below — especially rule 1, which the guide's greyscale
+> measurement makes *more* load-bearing — tabular figures, the 24px projected floor, and the
+> contrast method in "Contrast (measured)", which the guide reuses verbatim.
+>
+> Superseded by BRAND_GUIDE.md: the seed-packet framing ("The idea"), the token palette, the
+> `-deep` companion tokens (no longer needed), rule 6 (2px radius → 14px), the serif display voice,
+> and the "no mascot / no literal illustration" line under "Deliberately avoided". The full
+> keep / adjust / replace table is BRAND_GUIDE.md §10.
+>
+> Known open violation, still open: the `AVATAR_COLORS` hexes in `src/lib/utils.ts` break the
+> no-hardcoded-hex rule below — fix scheduled in the M9 code session.
+
 Visual reference (palette, type specimens, component mockups):
 <https://claude.ai/code/artifact/b197ebc9-52fe-428f-8d53-a17656c559ea>
 
@@ -87,19 +105,58 @@ These are classroom constraints, not preferences.
    showing invented numbers. Fabricated demo data is what made the old app impossible to trust.
 6. **2px radius throughout.** Printed matter doesn't have soft corners; heavy rounding is a template tell.
 
-## Contrast (verified)
+## Contrast (measured)
+
+Re-measured against WCAG 2.1 during the Phase 1 build. Most of the original table held; three rows
+did not, and the differences are why the working-value tokens below exist.
 
 | Pairing | Where | Ratio | |
 |---|---|---|---|
-| Ink on Paper | Body text | 13.9:1 | AAA |
-| Muted on Paper | Secondary text | 5.6:1 | AA |
-| White on Leaf | Primary buttons | 4.6:1 | AA |
-| Chalk on Ground | Projected questions | 13.1:1 | AAA |
-| Beacon on Ground | Timer, game code | 9.8:1 | AAA |
-| Correct on Surface | Right-answer tile | 6.2:1 | AA |
+| Ink on Paper | Body text | 14.4:1 | AAA |
+| Muted on Paper | Secondary text | 5.4:1 | AA |
+| Chalk on Ground | Projected questions | 14.5:1 | AAA |
+| Beacon on Ground | Timer, game code | 10.2:1 | AAA |
+| Correct on Surface | Right-answer tile | 6.5:1 | AA |
+| Ink on Gold | Label on a gold fill | 7.9:1 | AAA |
+| **White on Leaf** | Primary buttons | **3.9:1** | **fails** |
+| **White on Sky** | Secondary buttons | **3.6:1** | **fails** |
+| **Brick on Paper** | Error text | **4.3:1** | **large only** |
 
-Gold fails as small text on light ground, which is exactly why it's restricted to dark screens and
-large numerals.
+The display values for leaf, sky and brick are mid-tones: neither white nor near-black clears 4.5:1
+on top of them at 14px. They stay exactly as specified for fills, borders, icons and large numerals.
+For small text and filled button labels there is a darkened companion of the same hue:
+
+| Token | Value | White on it | As text on paper |
+|---|---|---|---|
+| `--leaf-deep` | `#467F38` | 4.8:1 | 4.6:1 |
+| `--sky-deep` | `#4D778F` | 4.8:1 | 4.6:1 |
+| `--brick-deep` | `#BB513A` | 4.8:1 | 4.6:1 |
+
+Two more rules fell out of measuring rather than taste:
+
+- **An accent's deep variant on a wash of its own hue lands at 3.7–4.4:1.** So a tinted chip carries
+  its meaning through fill *and* hairline, and the label inside it is ink. That is what `Badge` does.
+- **Gold is never text or a small glyph on a light ground** (1.9:1). It appears on Daylight only as a
+  fill or tint with ink on top — which is what the original note about gold already implied.
+
+### Added tokens
+
+Beyond the palette above, the build needs a few working values. All are derived, none are new hues.
+
+| Token | Why |
+|---|---|
+| `--fill` | Inset and hover ground on a card — paper is the page, not a surface within it |
+| `--leaf-deep`, `--sky-deep`, `--brick-deep` | Small text and filled button labels, per the table above |
+| `--leaf-hover`, `--sky-hover`, `--brick-hover` | Hover darkens the paint; fading toward the page ground would drop the label below 4.5:1 exactly when the pointer is on it |
+| `--on-leaf`, `--on-gold`, `--on-brick`, `--on-sky`, `--on-dusk` | Foreground for a filled accent — flips to near-black in the dark theme, where the fills lighten |
+
+### Themes
+
+Daylight tokens invert under `data-theme="dark"` (and under system dark unless the root is pinned to
+light): paper→ground, card→surface, ink→chalk, muted→dim, and the accents lighten to their Dusk
+counterparts with near-black foregrounds. Dusk tokens are constant in both themes, because a game
+screen is dark whatever the teacher's preference — which is also why the dashboard sidebar is painted
+in `surface` rather than `ink`, so it doesn't invert into a bright slab at night.
 
 ## Deliberately avoided
 

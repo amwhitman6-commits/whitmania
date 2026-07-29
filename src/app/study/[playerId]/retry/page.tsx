@@ -103,14 +103,14 @@ export default function RetryQuizPage() {
         <div className="flex gap-2 justify-center">
           <button
             onClick={() => { setMarked({}); setI(0); }}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-[2px] border border-rule text-sm hover:bg-fill"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-md border border-rule text-sm hover:bg-fill"
           >
             <RotateCcw className="w-4 h-4" />
             Go again
           </button>
           <Link
             href={`/study/${playerId}`}
-            className="px-4 py-2 rounded-[2px] bg-leaf text-on-leaf font-medium text-sm hover:bg-leaf-hover"
+            className="px-4 py-2 rounded-md bg-leaf text-on-leaf font-medium text-sm hover:bg-leaf-hover"
           >
             Back to study plan
           </Link>
@@ -148,7 +148,7 @@ export default function RetryQuizPage() {
                 key={opt}
                 onClick={() => answer(q, opt)}
                 disabled={!!m || busy}
-                className={`w-full flex items-center gap-3 p-4 rounded-[2px] border text-left transition-colors ${
+                className={`w-full flex items-center gap-3 p-4 rounded-md border text-left transition-colors ${
                   isAnswer
                     ? "border-leaf bg-leaf/10"
                     : picked
@@ -156,7 +156,7 @@ export default function RetryQuizPage() {
                     : "border-rule bg-card hover:border-leaf disabled:hover:border-rule"
                 }`}
               >
-                <span className="w-6 h-6 rounded-[2px] bg-fill border border-rule flex items-center justify-center text-xs font-[650] shrink-0">
+                <span className="w-6 h-6 rounded-md bg-fill border border-rule flex items-center justify-center text-xs font-[650] shrink-0">
                   {LETTERS[idx]}
                 </span>
                 <span className="flex-1">{opt}</span>
@@ -174,7 +174,7 @@ export default function RetryQuizPage() {
             </p>
             <button
               onClick={() => setI((n) => n + 1)}
-              className="px-4 py-2 rounded-[2px] bg-leaf text-on-leaf font-medium text-sm hover:bg-leaf-hover"
+              className="px-4 py-2 rounded-md bg-leaf text-on-leaf font-medium text-sm hover:bg-leaf-hover"
             >
               {i + 1 >= questions.length ? "See results" : "Next"}
             </button>

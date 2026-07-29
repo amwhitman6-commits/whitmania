@@ -1,120 +1,109 @@
-# Mastery Arcade — Roadmap
+# Mastery Arcade — Roadmap (Milestones M0–M10)
 
-Reconstructed from Viktor's Jul 16 functionality roadmap + Amanda's later requests, then extended
-with a recovery plan. Status reflects the **live Version B app** (see [SALVAGE_REPORT.md](SALVAGE_REPORT.md));
-this repo (Version A) is behind and needs the port described in Phase 0.
+**This file is the single source of truth for sequencing.** Rewritten 2026-07-29 from Amanda's
+notebook "laundry list" (8 ideas), a full audit of code + database + salvaged Version B bundle +
+Slack history, and decisions locked with Amanda the same day.
 
-## Phase 0 — Recovery (new, blocking)
+Target: **first classroom use late August 2026** (HMH Into Reading Grade 6, middle-school ELA,
+school Chromebooks).
 
-*Decisions made 2026-07-19 with Amanda:*
+## Why the numbering changed
 
-1. ~~Try to export Version B's source from Viktor Spaces~~ — **Amanda has no access; Version B's
-   backend is considered lost.** Rebuild from [CONVEX_API_SURFACE.md](CONVEX_API_SURFACE.md) (backend
-   contract) + the salvaged frontend bundle (reference).
-2. **Stack decided: Next.js + Supabase + Vercel** in this repo, per the PRD.
-3. **Rotate exposed credentials** (see SALVAGE_REPORT security section). The old Supabase project is
-   already gone (deleted/expired); a fresh one is needed — Amanda's steps in
-   [SUPABASE_SETUP.md](SUPABASE_SETUP.md).
-4. Merge or port PR #2 (Google Drive picker) as part of the rebuild.
-5. ~~Set up a dev environment~~ — **done**: Node v24 LTS installed at `~/.local/node`, deps installed,
-   dev server verified.
+Three conflicting "Phase" numberings were in circulation (this file's old phases, the master plan
+file's phases, and the PHASE_4 docs which meant a third thing). The word "Phase" is retired.
+Work is now sequenced in **Milestones M0–M10**. Legend for old references:
 
-### Phase 0 progress so far
+| Old reference | Now |
+|---|---|
+| Roadmap Phase 0 (recovery) / Phase 1 (fix broken) | Done |
+| Roadmap Phase 2 (backend & auth) / plan-file Phase 2 (identity) / `PHASE_4_*.md` docs | **M1** (Amanda's setup steps) — code already written |
+| Roadmap/plan-file Phase 3 (live multiplayer) | Code done; verified at **M1–M2** |
+| Plan-file Phase 4 (question editing full version) | Folded into **M3** |
+| Roadmap Phase 5 / plan-file Phase 5 (study & remediation) | **M6** and **M8** |
+| Roadmap 5b/5c (bucketing, rosters) / plan-file Phase 6 | **M4**, **M6**, **M7** |
+| Roadmap Phase 6 (analytics & teacher tools) | **M3** (real analytics) + **M7** (gradebook/reports) |
+| Roadmap Phase 7 / plan-file Phase 7 (production, polish, rehearsal) | **M2**, **M9**, **M10** |
+| Roadmap Phase 4 (HMH curriculum pipeline) | Still deferred (Amanda lacks materials) — post-MVP |
 
-- ✅ Supabase schema written: `supabase/migrations/0001_initial_schema.sql` (all tables from the
-  recovered contract, realtime publication for live games, demo-phase RLS to be tightened with auth,
-  `sessions.auto_advance` flag for Amanda's auto-advance request)
-- ✅ Data access layer `src/lib/db.ts` mirroring the recovered API surface (Supabase when configured,
-  demo data otherwise) + `src/lib/supabase.ts` client
-- ✅ First page ported off mock data: My Games list
-- ✅ Supabase project `masteryarcade` (jwvgcsnucivrfofolegn) created, linked, schema applied via
-  `supabase db push`, demo content seeded (`scripts/seed-demo.mjs`)
-- ✅ Dashboard + My Games verified reading live database rows end to end
-- ✅ **Content pipeline complete and verified**: real file parsing (.pptx/.docx/.pdf/.txt/.csv),
-  AI generation via `POST /api/generate` (OpenRouter, key server-side only), question count +
-  format settings, and full save of game/concepts/questions/source to Supabase. Game detail page
-  loads the real game by id.
-- ⏳ Next to port: `games/[id]/edit`, then `games/[id]/live` + `play/[code]` for real-time
-  multiplayer (these two still run on demo data and hold the only outstanding lint errors)
+The old master plan at `~/.claude/plans/fine-by-me-go-distributed-turing.md` is deprecated to a
+pointer at this file.
 
-### Known gotchas worth remembering
+## Decisions locked with Amanda (2026-07-29)
 
-- **OpenRouter needs an explicit `max_tokens`.** Without it the request reserves the model's full
-  65k output window and a low-balance account gets a 402 before any tokens are spent. The route
-  budgets `questionCount * 220 + 1500`.
-- Gemini 2.5 Flash bills thinking tokens as output; the route sends `reasoning: { enabled: false }`
-  since question-writing doesn't need it.
-- The generation route never hard-fails: any AI error falls back to the local parser and returns a
-  `notice` explaining what happened, so a teacher mid-lesson always gets a usable game.
+- **Student identity:** school **Google accounts first**; if IT declines or doesn't answer by
+  **~Aug 12**, build the fallback: **teacher-generated username + PIN** (retrievable/printable
+  from the gradebook). See [STUDENT_IDENTITY.md](STUDENT_IDENTITY.md).
+- **Admin access** means all three of: an in-app admin role (**Amanda only** for now), finishing
+  her own account/Settings, and admin-facing reports/exports. See
+  [GRADEBOOK_AND_ADMIN.md](GRADEBOOK_AND_ADMIN.md).
+- **Design:** Amanda builds a **Pinterest board first**, then we distill a brand guide, keeping
+  whatever parts of the current [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) still fit. See
+  [BRAND_BRIEF.md](BRAND_BRIEF.md).
+- **Practice written answers:** self-check (reveal answer → "did you get it?") — $0 to run.
+- **Game sound:** teacher/projector screen only; student devices stay silent.
 
-## Phase 1 — Fix what's broken *(was: done on Version B, needs porting)*
+## The milestones
 
-- Real backend (DB schema per API surface doc: games, questions, concepts, sessions, players, answers,
-  study plans, classes, source documents)
-- File parsing: .txt, .csv, .pptx, .docx, .pdf (client-side parsers recoverable from salvaged bundle)
-- AI question generation via OpenRouter (`google/gemini-2.5-flash`), with text-parsing fallback and
-  the "AI-Powered Generation Active" badge
-- Question Settings step: count (5–30/custom), format (MC / short answer / mix)
-- Correct join URL in lobby; no filler distractors
+Type key: **[C]** = code session · **[A]** = Amanda-manual (click-by-click doc provided) ·
+**[W]** = external wait.
 
-## Phase 2 — Core backend & auth
+| M | Name | Type | What lands | Spec | Depends on |
+|---|---|---|---|---|---|
+| **M0** | Stop the bleeding | [C]+[A] | Commit ALL uncommitted work (design system, live wiring, auth, sharing, migrations 0002–0004) and **push every commit to GitHub**. This project already lost one codebase forever; unpushed work is the top risk. Plus: this documentation update. | — | — |
+| **M1** | Unblock Supabase + send IT email | [A] | Follow [SETUP.md](SETUP.md): paste migrations 0002/0003/**0004**, enable anonymous sign-ins, create Google OAuth client, sign in once. **Send [IT_EMAIL_DRAFT.md](IT_EMAIL_DRAFT.md)** — starts the student-identity clock (deadline ~Aug 12). | [SETUP.md](SETUP.md) | M0 |
+| **M2** | Vercel deploy | [C]+[A] | Free-tier Vercel project, env vars, production URL added to OAuth redirect lists; verify live multiplayer over the real internet from a phone. **From here on, a working classroom game exists.** | [SETUP.md](SETUP.md) §Vercel | M1 |
+| **M3** | DB-audit fixes + quick wins | [C] | Every fix in [DB_AUDIT.md](DB_AUDIT.md): real analytics page, concepts-to-reteach, honor question points, wire auto-advance toggle, game status/delete, honesty pass on marketing copy. Plus **Combine Games** (idea 8, ~1 day) per [CONTENT_PIPELINE_V2.md](CONTENT_PIPELINE_V2.md), and the full question-editor polish (manual add, reorder, duplicate). | [DB_AUDIT.md](DB_AUDIT.md) | M1 |
+| **M4** | Classes + roster | [C] | Wire the dormant `classes`/`class_students` tables; `/dashboard/roster` with CSV import (ported from Version B); `students` records (names only — works before the identity decision). Google Drive picker port (Amanda's long-standing #1 upload priority). | [CLASSES_AND_GROUPS.md](CLASSES_AND_GROUPS.md) | M2 |
+| **M5** | Student identity | [W]→[C] | IT's answer resolves Google vs username+PIN; student login flow; `players.student_id` linking so results accumulate per student. | [STUDENT_IDENTITY.md](STUDENT_IDENTITY.md) | M1 (email sent), M4 |
+| **M6** | Study plans + assignments + student portal | [C] | Version B port: 5 study modes, "Study What You Missed," `/student` portal with calendar + to-dos, `/dashboard/assign` (class/group/student targeting), `/dashboard/skill-groups` (auto-groups the teacher can edit), `/dashboard/study-progress`. New tables: `assignments`, `student_tasks`, `skill_groups`. | [STUDY_PLANS_AND_PRACTICE.md](STUDY_PLANS_AND_PRACTICE.md) §Stage 1, [CLASSES_AND_GROUPS.md](CLASSES_AND_GROUPS.md) | M5 |
+| **M7** | Gradebook + admin | [C] | `/dashboard/gradebook` (time spent, attempts, scores, activities completed, login info per student), admin role, full Settings page, `/dashboard/reports` with CSV + print-to-PDF export. | [GRADEBOOK_AND_ADMIN.md](GRADEBOOK_AND_ADMIN.md) | M5, M6 |
+| **M8** | Practice button | [C] | Student clicks **Practice** and gets an adaptive mix of mini-games and questions targeting their weakest skill, computed from all their past data. | [STUDY_PLANS_AND_PRACTICE.md](STUDY_PLANS_AND_PRACTICE.md) §Stage 2 | M6, M7 |
+| **M9** | Brand + sound | [A]∥[C] | **Parallel track.** ✅ Board built (57 pins, 2026-07-29). ✅ [BRAND_GUIDE.md](BRAND_GUIDE.md) distilled — palette, type, radius, illustration, mascot candidates, all contrast-checked. ⬜ **Amanda still to pick the mascot** (open `docs/brand/mascot-candidates.html`). ⬜ Code session: apply tokens/logo/favicon, fix hardcoded avatar colors — checklist at BRAND_GUIDE.md §13. ⬜ Music picks; game audio (teacher screen only) with license credits. | [BRAND_GUIDE.md](BRAND_GUIDE.md), [BRAND_BRIEF.md](BRAND_BRIEF.md), [SOUND_AND_MUSIC.md](SOUND_AND_MUSIC.md) | guide done; code session needs M2 |
+| **M10** | Classroom hardening | [A]+[C] | Write `TEACHER_GUIDE.md` against the real product; Chromebook testing on a school-like network; WiFi-drop and laptop-sleep drills; dress rehearsal with family as students; final honesty pass. | (guide written here) | M2 minimum; ideally M5–M8 |
 
-- Real Google OAuth for teachers; students join as guests via code; games scoped per teacher
-- Google Drive import (Picker) with new restricted API key
-- Supabase Row Level Security
+## Dependency picture
 
-## Phase 3 — Real-time multiplayer
+```
+M0 ─→ M1 ─→ M2 ─→ M4 ─┐
+       │               ├─→ M5 ─→ M6 ─→ M7 ─→ M8
+       └─ IT email ────┘
+       └─ (parallel) Amanda: Pinterest board + music picks ─→ M9
+M3 needs only M1.   M10 needs M2 at minimum.
+```
 
-- Live sessions: host → join code → lobby → synced questions → live answer counts → leaderboard
-- **Auto-advance timer** (Amanda's last request, never built): when the per-question timer expires,
-  advance automatically so the teacher can circulate the classroom
-- Supabase Realtime replaces Convex subscriptions
+**Critical path:** M0 → M1 → M5 → M6 → M7 → M8. The longest lead time is the IT email —
+currently **unsent** — which is why it's an M1 action, not a later one.
 
-## Phase 4 — Curriculum pipeline *(deferred — Amanda lacks HMH materials for now)*
+## The slip rule
 
-- HMH Into Reading Grade 6: module/week/lesson structure, auto-generated games per unit, standards tags
+Late August is tight. If time runs out, **M8 (Practice) and M9 (brand/sound) slip — never M2
+(deploy) or M10 (rehearsal).** A deployed live game plus rosters (M2+M4) is a real school-year
+start; identity, gradebook, and Practice can land mid-semester without disrupting class.
 
-## Phase 5 — Study & remediation system
+## Post-MVP backlog (unchanged, deliberately deferred)
 
-- Complete all 7 study modes (5 built on Version B: flashcards, matching, fill-in-blank, retry quiz,
-  connections; still missing: **Jeopardy**, **Crossword**)
-- Adaptive study plans, spaced repetition, per-concept mastery tracking, student progress dashboard
+- HMH Into Reading curriculum pipeline (module/week/selection skeletons, standards tags) — blocked
+  on Amanda getting materials; keep questions **original**, never copied from HMH content
+- Jeopardy + Crossword study modes (the old app advertised 7 modes but only ever built 5)
+- Powerups (steal/shield/multiplier — advertised, never functional in any build), team mode
+- Per-student answer shuffling to prevent copying (small change, big classroom value — first
+  candidate to pull forward)
+- Spaced repetition; misconception clusters and the concept × student heatmap (roadmap-era 5b —
+  the simple <70% skill grouping in M6 comes first)
+- AI grading of written practice answers (costs per use; self-check is the MVP answer)
+- Custom domain; rate limiting and monitoring
 
-### 5b — Student performance analysis & automated bucketing (from the lost analysis doc)
+## Spec doc index
 
-Signals (no new teacher data entry): concept mastery (recency-weighted), response confidence
-(speed × correctness), difficulty curve, distractor analysis (misconception detection), growth
-trajectory, study engagement.
-
-Bucketing: skill-need groups (Critical Gap / Needs Practice / Almost There), readiness tiers
-(Mastered / Developing / Foundational), misconception clusters (grouped by which wrong answer),
-engagement groups (no-shows, speed-runners, quiz avoiders, completionists). Groups are refreshing
-snapshots, not permanent labels.
-
-Teacher features: class insights dashboard (concept × student heatmap), smart assignment flow,
-post-game report, student progress cards.
-
-**Adaptive difficulty for mastery students**: escalate format MC → fill-in-blank → short answer as
-mastery is proven; stretch challenges instead of flashcards for high performers.
-
-### 5c — Rosters & targeted assignment (Amanda's request, unbuilt)
-
-- Upload class roster; assign homework/study plans per class, per group, or per targeted student
-- Auto-created skill-need small groups the teacher can assign to in one click
-
-## Phase 6 — Analytics & teacher tools
-
-Real session-backed analytics, class heatmaps, most-missed questions, per-student breakdowns,
-classroom management, CSV/PDF export, game sharing.
-
-## Phase 7 — Production & polish
-
-Powerups functional, team mode, answer shuffling, sounds; mobile/Chromebook optimization for spotty
-school WiFi; custom domain; FERPA/COPPA review; rate limiting, error handling, monitoring.
-
-## Priorities (per Amanda, Jul 16)
-
-1. Ease of teacher uploads (Google Drive) + parsing quality
-2. Real-time multiplayer (incl. auto-advance)
-3. Study plans
-4. Everything else; HMH pipeline last (blocked on materials)
+| Doc | Covers |
+|---|---|
+| [SETUP.md](SETUP.md) | Every Amanda-manual step in one checklist (migrations incl. 0004, auth, Vercel, IT email) |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | How the app actually works: routes, data layer, realtime design, migration history |
+| [DB_AUDIT.md](DB_AUDIT.md) | Idea 1 — findings + fix list so "nothing in the app lies" |
+| [STUDENT_IDENTITY.md](STUDENT_IDENTITY.md) | The keystone decision: Google-first, PIN fallback; gates gradebook/practice/portal |
+| [CLASSES_AND_GROUPS.md](CLASSES_AND_GROUPS.md) | Idea 5 — rosters, CSV import, auto-groups with teacher editing, targeted assignments |
+| [STUDY_PLANS_AND_PRACTICE.md](STUDY_PLANS_AND_PRACTICE.md) | Ideas 3+7 — study-plan port, then the adaptive Practice button |
+| [GRADEBOOK_AND_ADMIN.md](GRADEBOOK_AND_ADMIN.md) | Ideas 3+4 — gradebook, admin role, Settings, reports/exports |
+| [CONTENT_PIPELINE_V2.md](CONTENT_PIPELINE_V2.md) | Idea 8 — combine games; Google Drive picker; regenerate from stored sources |
+| [BRAND_BRIEF.md](BRAND_BRIEF.md) | Idea 2 — Amanda's Pinterest step and the brand-guide distillation that follows |
+| [SOUND_AND_MUSIC.md](SOUND_AND_MUSIC.md) | Idea 6 — free/licensed music sourcing, sound map, controls |

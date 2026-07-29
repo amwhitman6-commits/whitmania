@@ -207,12 +207,12 @@ export default function PlayGamePage() {
               type="text"
               value={nameDraft}
               readOnly
-              className="flex-1 px-4 py-3 rounded-[2px] bg-raised border border-dim/30 text-sm focus:outline-none"
+              className="flex-1 px-4 py-3 rounded-md bg-raised border border-dim/30 text-sm focus:outline-none"
             />
             <button
               onClick={() => setNameDraft(generateDisplayName())}
               title="Get a new random name"
-              className="px-3 rounded-[2px] bg-raised border border-dim/30 text-xs text-dim hover:text-chalk"
+              className="px-3 rounded-md bg-raised border border-dim/30 text-xs text-dim hover:text-chalk"
             >
               🎲
             </button>
@@ -221,7 +221,7 @@ export default function PlayGamePage() {
           <button
             onClick={handleJoin}
             disabled={joining}
-            className="w-full px-6 py-3 rounded-[2px] bg-correct text-on-dusk font-bold disabled:opacity-40"
+            className="w-full px-6 py-3 rounded-md bg-correct text-on-dusk font-bold disabled:opacity-40"
           >
             {joining ? "Joining…" : "Join Game"}
           </button>
@@ -277,7 +277,7 @@ export default function PlayGamePage() {
         {/* ───── LOBBY ───── */}
         {state.phase === "lobby" && (
           <div className="text-center">
-            <div className="w-16 h-16 rounded-[2px] bg-correct/15 flex items-center justify-center mx-auto mb-6 animate-pulse">
+            <div className="w-16 h-16 rounded-md bg-correct/15 flex items-center justify-center mx-auto mb-6 animate-pulse">
               <Gamepad2 className="w-8 h-8 text-correct" />
             </div>
             <h2 className="text-xl font-bold mb-2">You&apos;re in!</h2>
@@ -332,7 +332,7 @@ export default function PlayGamePage() {
               </div>
             </div>
 
-            <div className="bg-surface border border-raised rounded-[2px] p-6 mb-5 text-center">
+            <div className="bg-surface border border-raised rounded-md p-6 mb-5 text-center">
               <h2 className="text-lg font-bold leading-relaxed">{state.questionText}</h2>
             </div>
 
@@ -345,13 +345,13 @@ export default function PlayGamePage() {
                       key={opt}
                       onClick={() => send(opt)}
                       disabled={!!answeredThis || paused}
-                      className={`p-5 rounded-[2px] border-2 flex items-center gap-3 font-medium text-sm text-left transition-all active:scale-[0.98] ${
+                      className={`p-5 rounded-md border-2 flex items-center gap-3 font-medium text-sm text-left transition-all active:scale-[0.98] ${
                         picked
                           ? "border-correct bg-correct/15 text-correct ring-2 ring-correct"
                           : OPTION_STYLES[i % OPTION_STYLES.length]
                       } ${answeredThis && !picked ? "opacity-40" : ""}`}
                     >
-                      <span className="w-6 h-6 rounded-[2px] bg-black/20 flex items-center justify-center text-xs font-bold shrink-0">
+                      <span className="w-6 h-6 rounded-md bg-black/20 flex items-center justify-center text-xs font-bold shrink-0">
                         {OPTION_LETTERS[i]}
                       </span>
                       <span className="flex-1">{opt}</span>
@@ -368,12 +368,12 @@ export default function PlayGamePage() {
                   onKeyDown={(e) => e.key === "Enter" && freeText.trim() && send(freeText)}
                   disabled={!!answeredThis || paused}
                   placeholder="Type your answer"
-                  className="flex-1 px-4 py-3 rounded-[2px] bg-raised border border-dim/30 text-sm focus:outline-none focus:border-correct/40 disabled:opacity-50"
+                  className="flex-1 px-4 py-3 rounded-md bg-raised border border-dim/30 text-sm focus:outline-none focus:border-correct/40 disabled:opacity-50"
                 />
                 <button
                   onClick={() => send(freeText)}
                   disabled={!!answeredThis || paused || !freeText.trim()}
-                  className="px-5 py-3 rounded-[2px] bg-correct text-on-dusk font-bold text-sm disabled:opacity-40"
+                  className="px-5 py-3 rounded-md bg-correct text-on-dusk font-bold text-sm disabled:opacity-40"
                 >
                   Send
                 </button>
@@ -397,7 +397,7 @@ export default function PlayGamePage() {
               return (
                 <>
                   <div
-                    className={`w-20 h-20 rounded-[2px] flex items-center justify-center mx-auto mb-5 ${
+                    className={`w-20 h-20 rounded-md flex items-center justify-center mx-auto mb-5 ${
                       correct ? "bg-correct/15" : "bg-missed/15"
                     }`}
                   >
@@ -479,7 +479,7 @@ export default function PlayGamePage() {
               />
             </div>
 
-            <div className="bg-surface border border-raised rounded-[2px] p-5 text-left mb-6">
+            <div className="bg-surface border border-raised rounded-md p-5 text-left mb-6">
               <p className="text-sm font-medium mb-1">Best streak: {me?.bestStreak ?? 0}</p>
               <p className="text-xs text-dim">
                 Your practice is built from the questions you missed in this game.
@@ -488,7 +488,7 @@ export default function PlayGamePage() {
 
             <Link
               href={`/study/${playerId}`}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-[2px] bg-correct text-on-dusk font-bold hover:opacity-90 transition-opacity"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-correct text-on-dusk font-bold hover:opacity-90 transition-opacity"
             >
               Go to my study plan
               <ArrowRight className="w-4 h-4" />

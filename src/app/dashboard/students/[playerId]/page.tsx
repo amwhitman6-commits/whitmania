@@ -81,7 +81,7 @@ export default function StudentDetailPage() {
         </div>
         <p className="text-sm text-muted mb-8">{plan?.gameTitle}</p>
 
-        <div className="grid grid-cols-4 gap-px bg-rule border border-rule rounded-[2px] mb-8">
+        <div className="grid grid-cols-4 gap-px bg-rule border border-rule rounded-md mb-8">
           <Stat label="Score" value={p.score.toLocaleString()} />
           <Stat label="Accuracy" value={`${accuracy}%`} />
           <Stat label="Correct" value={`${p.correctCount}/${p.totalAnswered}`} />
@@ -98,7 +98,7 @@ export default function StudentDetailPage() {
               const a = byMode.get(m);
               const meta = MODE_META[m];
               return (
-                <div key={m} className="p-3 rounded-[2px] bg-card border border-rule">
+                <div key={m} className="p-3 rounded-md bg-card border border-rule">
                   <p className="text-sm font-medium mb-0.5">
                     <span className="mr-1.5" aria-hidden>
                       {meta.icon}
@@ -126,7 +126,7 @@ export default function StudentDetailPage() {
             <Eye className="w-3.5 h-3.5" />
             What this student sees
           </h2>
-          <div className="p-4 rounded-[2px] bg-card border border-rule">
+          <div className="p-4 rounded-md bg-card border border-rule">
             <p className="text-sm mb-1">
               Their plan flags{" "}
               {plan?.weakConcepts?.length ? (
@@ -142,7 +142,7 @@ export default function StudentDetailPage() {
             </p>
             <Link
               href={`/study/${playerId}`}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border border-rule text-sm hover:bg-fill"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-rule text-sm hover:bg-fill"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               Open their study plan
@@ -162,7 +162,7 @@ export default function StudentDetailPage() {
               {detail.answers.map((a, i) => (
                 <div
                   key={i}
-                  className="p-3 rounded-[2px] bg-card border border-rule flex gap-3"
+                  className="p-3 rounded-md bg-card border border-rule flex gap-3"
                 >
                   {a.isCorrect ? (
                     <CheckCircle2 className="w-4 h-4 text-leaf-deep shrink-0 mt-0.5" />

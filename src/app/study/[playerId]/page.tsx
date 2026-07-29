@@ -74,7 +74,7 @@ export default function StudyPlanPage() {
         </p>
 
         {/* Results */}
-        <div className="grid grid-cols-3 gap-px bg-rule border border-rule rounded-[2px] mb-8">
+        <div className="grid grid-cols-3 gap-px bg-rule border border-rule rounded-md mb-8">
           <Stat label="Accuracy" value={`${accuracy}%`} />
           <Stat label="Correct" value={`${plan.player.correctCount}/${plan.player.totalAnswered}`} />
           <Stat label="Best streak" value={String(plan.player.bestStreak)} />
@@ -91,7 +91,7 @@ export default function StudyPlanPage() {
               {plan.weakConcepts.map((c) => (
                 <span
                   key={c}
-                  className="px-2.5 py-1 rounded-[2px] bg-fill border border-rule text-sm"
+                  className="px-2.5 py-1 rounded-md bg-fill border border-rule text-sm"
                 >
                   {c}
                 </span>
@@ -119,7 +119,7 @@ export default function StudyPlanPage() {
               <Link
                 key={mode}
                 href={`/study/${playerId}/${ROUTE[mode]}`}
-                className="flex items-center gap-4 p-4 rounded-[2px] bg-card border border-rule hover:border-leaf transition-colors group"
+                className="flex items-center gap-4 p-4 rounded-md bg-card border border-rule hover:border-leaf transition-colors group"
               >
                 <span className="text-2xl" aria-hidden>
                   {meta.icon}
@@ -156,7 +156,7 @@ export default function StudyPlanPage() {
             {soon.map((m) => (
               <div
                 key={m}
-                className="p-3 rounded-[2px] border border-dashed border-rule text-muted"
+                className="p-3 rounded-md border border-dashed border-rule text-muted"
               >
                 <span className="mr-2" aria-hidden>
                   {MODE_META[m].icon}

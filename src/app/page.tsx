@@ -36,7 +36,7 @@ export default function LandingPage() {
             </Link>
             <Link
               href="/login"
-              className="px-5 py-2 text-sm font-semibold rounded-[2px] bg-leaf/12 text-ink border border-leaf/40 hover:bg-leaf/20 transition-all"
+              className="px-5 py-2 text-sm font-semibold rounded-md bg-leaf/12 text-ink border border-leaf/40 hover:bg-leaf/20 transition-all"
             >
               Teacher Login
             </Link>
@@ -46,7 +46,7 @@ export default function LandingPage() {
 
       {/* ───────────── HERO ───────────── */}
       <section className="pt-32 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-[2px] bg-sky/12 border border-sky/40 text-ink text-sm font-medium mb-8">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-md bg-sky/12 border border-sky/40 text-ink text-sm font-medium mb-8">
           <Sparkles className="w-4 h-4" />
           Accuracy-first classroom games
         </div>
@@ -66,14 +66,14 @@ export default function LandingPage() {
         <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link
             href="/login"
-            className="group flex items-center gap-2 px-8 py-3.5 rounded-[2px] bg-leaf-deep text-on-leaf font-bold text-base hover:bg-leaf-hover transition-all"
+            className="group flex items-center gap-2 px-8 py-3.5 rounded-md bg-leaf-deep text-on-leaf font-bold text-base hover:bg-leaf-hover transition-all"
           >
             Get Started Free
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Link>
           <Link
             href="/join"
-            className="flex items-center gap-2 px-8 py-3.5 rounded-[2px] border border-rule text-ink font-semibold text-base hover:border-leaf/40 hover:bg-card transition-all"
+            className="flex items-center gap-2 px-8 py-3.5 rounded-md border border-rule text-ink font-semibold text-base hover:border-leaf/40 hover:bg-card transition-all"
           >
             <Gamepad2 className="w-4 h-4" />
             Join a Game
@@ -82,7 +82,7 @@ export default function LandingPage() {
 
         {/* Quick visual: game code entry hint */}
         <div className="mt-16 relative max-w-xl mx-auto">
-          <div className="bg-card border border-rule rounded-[2px] p-8">
+          <div className="bg-card border border-rule rounded-md p-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-3 h-3 rounded-full bg-brick" />
               <div className="w-3 h-3 rounded-full bg-gold" />
@@ -93,7 +93,7 @@ export default function LandingPage() {
               {["N", "A", "R", "R", "4", "2"].map((char, i) => (
                 <div
                   key={i}
-                  className="w-12 h-14 rounded-[2px] bg-fill border border-rule flex items-center justify-center text-2xl font-bold text-sky-deep"
+                  className="w-12 h-14 rounded-md bg-fill border border-rule flex items-center justify-center text-2xl font-bold text-sky-deep"
                   style={{ animationDelay: `${i * 100}ms` }}
                 >
                   {char}
@@ -144,13 +144,13 @@ export default function LandingPage() {
           ].map(({ step, icon: Icon, title, desc, tile, glyph }) => (
             <div
               key={step}
-              className="border border-rule transition-colors hover:border-leaf rounded-[2px] bg-card p-8 text-center"
+              className="border border-rule transition-colors hover:border-leaf rounded-md bg-card p-8 text-center"
             >
               <div className="label-key figures text-muted mb-4">
                 STEP {step}
               </div>
               <div
-                className={`w-14 h-14 rounded-[2px] ${tile} flex items-center justify-center mx-auto mb-5`}
+                className={`w-14 h-14 rounded-md ${tile} flex items-center justify-center mx-auto mb-5`}
               >
                 <Icon className={`w-7 h-7 ${glyph}`} />
               </div>
@@ -211,7 +211,7 @@ export default function LandingPage() {
           ].map(({ icon: Icon, title, desc, color }) => (
             <div
               key={title}
-              className="flex gap-4 p-6 rounded-[2px] bg-card border border-rule hover:border-rule transition-colors"
+              className="flex gap-4 p-6 rounded-md bg-card border border-rule hover:border-rule transition-colors"
             >
               <Icon className={`w-6 h-6 ${color} shrink-0 mt-0.5`} />
               <div>
@@ -225,7 +225,7 @@ export default function LandingPage() {
 
       {/* ───────────── CTA ───────────── */}
       <section className="py-24 px-4 sm:px-6 lg:px-8 text-center">
-        <div className="max-w-3xl mx-auto bg-card border border-rule rounded-[2px] p-12">
+        <div className="max-w-3xl mx-auto bg-card border border-rule rounded-md p-12">
           <h2 className="text-3xl sm:text-4xl font-bold mb-4">
             Ready to turn your lessons into games?
           </h2>
@@ -235,7 +235,7 @@ export default function LandingPage() {
           </p>
           <Link
             href="/login"
-            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-[2px] bg-leaf-deep text-on-leaf font-bold hover:bg-leaf-hover transition-all"
+            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-md bg-leaf-deep text-on-leaf font-bold hover:bg-leaf-hover transition-all"
           >
             Start Building
             <ArrowRight className="w-4 h-4" />

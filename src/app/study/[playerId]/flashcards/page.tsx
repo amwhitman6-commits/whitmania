@@ -96,7 +96,7 @@ export default function FlashcardsPage() {
         {/* Card */}
         <button
           onClick={() => setFlipped((f) => !f)}
-          className="w-full min-h-64 p-8 rounded-[2px] bg-card border border-rule hover:border-leaf transition-colors flex flex-col items-center justify-center text-center mb-4"
+          className="w-full min-h-64 p-8 rounded-md bg-card border border-rule hover:border-leaf transition-colors flex flex-col items-center justify-center text-center mb-4"
         >
           <p className="text-xs uppercase tracking-[0.14em] font-[650] text-muted mb-4">
             {flipped ? "Answer" : "Term"}
@@ -116,7 +116,7 @@ export default function FlashcardsPage() {
           <button
             onClick={() => go(-1)}
             disabled={i === 0}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-[2px] border border-rule text-sm disabled:opacity-40 hover:bg-fill"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-md border border-rule text-sm disabled:opacity-40 hover:bg-fill"
           >
             <ArrowLeft className="w-4 h-4" />
             Back
@@ -132,7 +132,7 @@ export default function FlashcardsPage() {
           <button
             onClick={() => go(1)}
             disabled={i >= cards.length - 1}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-leaf text-on-leaf font-medium text-sm disabled:opacity-40 hover:bg-leaf-hover"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-md bg-leaf text-on-leaf font-medium text-sm disabled:opacity-40 hover:bg-leaf-hover"
           >
             Next
             <ArrowRight className="w-4 h-4" />

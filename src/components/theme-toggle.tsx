@@ -55,7 +55,7 @@ export function ThemeToggle() {
     <button
       onClick={toggle}
       aria-label={`Switch to ${isDark ? "light" : "dark"} theme`}
-      className="flex w-full items-center gap-3 rounded-[2px] px-3 py-2.5 text-sm font-medium transition-colors"
+      className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors"
     >
       {isDark ? (
         <Sun className="h-5 w-5" aria-hidden />

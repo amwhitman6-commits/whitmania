@@ -62,7 +62,7 @@ export default function DashboardShell({
   }
 
   const sidebarItem =
-    "flex items-center gap-3 px-3 py-2.5 rounded-[2px] text-sm font-medium text-dim hover:bg-raised hover:text-chalk transition-colors w-full";
+    "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium text-dim hover:bg-raised hover:text-chalk transition-colors w-full";
 
   return (
     <div className="min-h-screen flex">
@@ -113,7 +113,7 @@ export default function DashboardShell({
                 onClick={() => setSidebarOpen(false)}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-[2px] text-sm font-medium transition-colors",
+                  "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors",
                   isActive
                     ? "bg-raised text-correct border-l-2 border-correct pl-[10px]"
                     : "text-dim hover:bg-raised hover:text-chalk"

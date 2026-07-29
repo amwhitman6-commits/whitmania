@@ -1,5 +1,9 @@
 # Supabase Setup Guide (for Amanda — no coding needed)
 
+> **⚠️ Superseded (2026-07-29).** Current setup steps live in **[SETUP.md](SETUP.md)** (Milestone
+> M1 in [ROADMAP.md](ROADMAP.md)). This file is kept only as a record of the project-creation
+> steps, which are done.
+
 > **✅ DONE (2026-07-19).** Project `masteryarcade` (`jwvgcsnucivrfofolegn`, ca-central-1) is created,
 > linked via the Supabase CLI, the schema is applied (migration `0001_initial_schema.sql`), and demo
 > content is seeded (`node scripts/seed-demo.mjs`). Connection values live in `.env.local` (git-ignored).

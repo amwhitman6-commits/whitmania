@@ -70,7 +70,7 @@ export default function GameDetailPage() {
         </p>
         <Link
           href="/dashboard/games"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[2px] bg-leaf-deep text-on-leaf font-semibold text-sm"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-leaf-deep text-on-leaf font-semibold text-sm"
         >
           Back to My Games
         </Link>
@@ -86,14 +86,14 @@ export default function GameDetailPage() {
       <div className="flex items-start gap-3">
         <Link
           href="/dashboard/games"
-          className="p-2 rounded-[2px] hover:bg-fill text-muted hover:text-ink transition-colors mt-1"
+          className="p-2 rounded-md hover:bg-fill text-muted hover:text-ink transition-colors mt-1"
         >
           <ArrowLeft className="w-5 h-5" />
         </Link>
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-1">
             <h1 className="text-2xl font-bold">{game.title}</h1>
-            <span className="px-2.5 py-1 rounded-[2px] text-xs font-medium bg-leaf/12 text-ink">
+            <span className="px-2.5 py-1 rounded-md text-xs font-medium bg-leaf/12 text-ink">
               {game.status}
             </span>
           </div>
@@ -107,25 +107,25 @@ export default function GameDetailPage() {
       <div className="flex flex-wrap gap-3">
         <Link
           href={`/dashboard/games/${game.id}/live`}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-[2px] bg-leaf-deep text-on-leaf font-semibold text-sm hover:bg-leaf-hover transition-all"
+          className="flex items-center gap-2 px-5 py-2.5 rounded-md bg-leaf-deep text-on-leaf font-semibold text-sm hover:bg-leaf-hover transition-all"
         >
           <PlayCircle className="w-4 h-4" />
           Host Live Game
         </Link>
-        <button className="flex items-center gap-2 px-5 py-2.5 rounded-[2px] bg-sky/12 text-ink font-semibold text-sm border border-sky/40 hover:bg-sky/12 transition-all">
+        <button className="flex items-center gap-2 px-5 py-2.5 rounded-md bg-sky/12 text-ink font-semibold text-sm border border-sky/40 hover:bg-sky/12 transition-all">
           <Send className="w-4 h-4" />
           Assign Async
         </button>
         <Link
           href={`/dashboard/games/${game.id}/edit`}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-[2px] border border-rule text-muted text-sm font-medium hover:bg-fill transition-colors"
+          className="flex items-center gap-2 px-5 py-2.5 rounded-md border border-rule text-muted text-sm font-medium hover:bg-fill transition-colors"
         >
           <Edit3 className="w-4 h-4" />
           Edit Questions
         </Link>
         <Link
           href={`/dashboard/games/${game.id}/gradebook`}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-[2px] border border-rule text-muted text-sm font-medium hover:bg-fill transition-colors"
+          className="flex items-center gap-2 px-5 py-2.5 rounded-md border border-rule text-muted text-sm font-medium hover:bg-fill transition-colors"
         >
           <BarChart3 className="w-4 h-4" />
           Gradebook
@@ -134,7 +134,7 @@ export default function GameDetailPage() {
 
       {/* Stats */}
       <div className="grid sm:grid-cols-3 gap-4">
-        <div className="bg-card border border-rule rounded-[2px] p-5">
+        <div className="bg-card border border-rule rounded-md p-5">
           <div className="flex items-center gap-2 mb-2">
             <Zap className="w-4 h-4 text-ink" />
             <p className="text-xs text-muted">Questions</p>
@@ -142,7 +142,7 @@ export default function GameDetailPage() {
           <p className="text-2xl font-bold">{questions.length}</p>
         </div>
 
-        <div className="bg-card border border-rule rounded-[2px] p-5">
+        <div className="bg-card border border-rule rounded-md p-5">
           <div className="flex items-center gap-2 mb-2">
             <Users className="w-4 h-4 text-sky-deep" />
             <p className="text-xs text-muted">Times Played</p>
@@ -150,7 +150,7 @@ export default function GameDetailPage() {
           <p className="text-2xl font-bold">{game.playCount}</p>
         </div>
 
-        <div className="bg-card border border-rule rounded-[2px] p-5">
+        <div className="bg-card border border-rule rounded-md p-5">
           <div className="flex items-center gap-2 mb-2">
             <Target className="w-4 h-4 text-leaf-deep" />
             <p className="text-xs text-muted">Avg Accuracy</p>
@@ -164,7 +164,7 @@ export default function GameDetailPage() {
       {/* Two columns: Questions + Analytics */}
       <div className="grid lg:grid-cols-5 gap-6">
         {/* Questions */}
-        <div className="lg:col-span-3 bg-card border border-rule rounded-[2px]">
+        <div className="lg:col-span-3 bg-card border border-rule rounded-md">
           <div className="flex items-center justify-between p-5 border-b border-rule">
             <h2 className="font-semibold">Questions</h2>
             <Link
@@ -191,7 +191,7 @@ export default function GameDetailPage() {
                           {[q.correctAnswer, ...q.distractors].map((opt) => (
                             <div
                               key={opt}
-                              className={`text-xs px-2.5 py-1.5 rounded-[2px] ${
+                              className={`text-xs px-2.5 py-1.5 rounded-md ${
                                 opt === q.correctAnswer
                                   ? "bg-leaf/12 text-ink border border-leaf/40"
                                   : "bg-fill text-muted"
@@ -203,7 +203,7 @@ export default function GameDetailPage() {
                           ))}
                         </div>
                       ) : (
-                        <div className="text-xs px-2.5 py-1.5 rounded-[2px] bg-leaf/12 text-ink border border-leaf/40 inline-block">
+                        <div className="text-xs px-2.5 py-1.5 rounded-md bg-leaf/12 text-ink border border-leaf/40 inline-block">
                           ✓ {q.correctAnswer}
                           <span className="text-muted ml-2">(typed answer)</span>
                         </div>
@@ -218,7 +218,7 @@ export default function GameDetailPage() {
 
         {/* Analytics Sidebar */}
         <div className="lg:col-span-2 space-y-4">
-          <div className="bg-card border border-rule rounded-[2px] p-5">
+          <div className="bg-card border border-rule rounded-md p-5">
             <h3 className="font-semibold mb-4 flex items-center gap-2">
               <BarChart3 className="w-4 h-4 text-sky-deep" />
               Concept Accuracy
@@ -241,9 +241,9 @@ export default function GameDetailPage() {
                         {c.accuracy}%
                       </span>
                     </div>
-                    <div className="h-1.5 bg-fill rounded-[2px] overflow-hidden">
+                    <div className="h-1.5 bg-fill rounded-md overflow-hidden">
                       <div
-                        className="h-full rounded-[2px] transition-all"
+                        className="h-full rounded-md transition-all"
                         style={{
                           width: `${c.accuracy}%`,
                           backgroundColor:
@@ -257,7 +257,7 @@ export default function GameDetailPage() {
             )}
           </div>
 
-          <div className="bg-card border border-rule rounded-[2px] p-5">
+          <div className="bg-card border border-rule rounded-md p-5">
             <h3 className="font-semibold mb-4 flex items-center gap-2">
               <Target className="w-4 h-4 text-brick-deep" />
               Most Missed
@@ -271,13 +271,13 @@ export default function GameDetailPage() {
                 {analytics!.mostMissed.map((m) => (
                   <div
                     key={m.questionText}
-                    className="p-3 rounded-[2px] bg-fill border border-rule"
+                    className="p-3 rounded-md bg-fill border border-rule"
                   >
                     <p className="text-xs mb-1.5 line-clamp-2">{m.questionText}</p>
                     <div className="flex items-center gap-2">
-                      <div className="flex-1 h-1 bg-fill rounded-[2px] overflow-hidden">
+                      <div className="flex-1 h-1 bg-fill rounded-md overflow-hidden">
                         <div
-                          className="h-full bg-brick rounded-[2px]"
+                          className="h-full bg-brick rounded-md"
                           style={{ width: `${m.missRate}%` }}
                         />
                       </div>
@@ -290,13 +290,13 @@ export default function GameDetailPage() {
           </div>
 
           {game.conceptTags.length > 0 && (
-            <div className="bg-card border border-rule rounded-[2px] p-5">
+            <div className="bg-card border border-rule rounded-md p-5">
               <h3 className="font-semibold mb-3">Concept Tags</h3>
               <div className="flex flex-wrap gap-2">
                 {game.conceptTags.map((tag) => (
                   <span
                     key={tag}
-                    className="px-3 py-1 rounded-[2px] bg-sky/12 text-ink text-xs font-medium"
+                    className="px-3 py-1 rounded-md bg-sky/12 text-ink text-xs font-medium"
                   >
                     {tag}
                   </span>

@@ -70,20 +70,20 @@ export default function GradebookPage() {
 
         {played === 0 ? (
           // Empty states tell the truth — no invented numbers.
-          <div className="border border-dashed border-rule rounded-[2px] p-10 text-center">
+          <div className="border border-dashed border-rule rounded-md p-10 text-center">
             <p className="text-sm text-muted mb-4">
               Host this game with your class and every student will appear here, with their
               score and their practice progress.
             </p>
             <Link
               href={`/dashboard/games/${gameId}/live`}
-              className="inline-block px-4 py-2 rounded-[2px] bg-leaf text-on-leaf font-medium text-sm hover:bg-leaf-hover"
+              className="inline-block px-4 py-2 rounded-md bg-leaf text-on-leaf font-medium text-sm hover:bg-leaf-hover"
             >
               Host it now
             </Link>
           </div>
         ) : (
-          <div className="overflow-x-auto border border-rule rounded-[2px] bg-card">
+          <div className="overflow-x-auto border border-rule rounded-md bg-card">
             <table className="w-full text-sm min-w-[46rem]">
               <thead>
                 <tr className="border-b border-rule text-left">

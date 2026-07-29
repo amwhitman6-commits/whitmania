@@ -85,12 +85,12 @@ export default function LoginPage() {
         </div>
 
         {/* Login Card */}
-        <div className="bg-card border border-rule rounded-[2px] p-8">
+        <div className="bg-card border border-rule rounded-md p-8">
           {/* Google Login Button */}
           <button
             onClick={handleGoogleLogin}
             disabled={busy}
-            className="w-full flex items-center justify-center gap-3 px-6 py-3 rounded-[2px] border border-rule bg-white text-[#1F1F1F] font-semibold text-sm hover:bg-[#F5F5F5] transition-colors disabled:opacity-60"
+            className="w-full flex items-center justify-center gap-3 px-6 py-3 rounded-md border border-rule bg-white text-[#1F1F1F] font-semibold text-sm hover:bg-[#F5F5F5] transition-colors disabled:opacity-60"
           >
             {busy ? (
               <Loader2 className="w-5 h-5 animate-spin" />
@@ -137,7 +137,7 @@ export default function LoginPage() {
 
               <button
                 onClick={() => router.push("/dashboard")}
-                className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-[2px] border border-rule bg-card text-ink font-semibold text-sm hover:bg-fill transition-colors"
+                className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-md border border-rule bg-card text-ink font-semibold text-sm hover:bg-fill transition-colors"
               >
                 <Gamepad2 className="w-4 h-4" />
                 Enter Demo Mode
