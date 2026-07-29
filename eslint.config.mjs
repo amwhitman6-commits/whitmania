@@ -12,6 +12,15 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Listing globalIgnores replaces ESLint's own defaults, which is how
+    // node_modules ended up being linted — 5,000 problems from other people's
+    // code drowning out the handful in ours.
+    "node_modules/**",
+    // Recovered source from the old Viktor build: kept for reference, not ours
+    // to fix.
+    "salvage/**",
+    // Vendored build artifact, copied in by scripts/copy-pdf-worker.mjs.
+    "public/pdf.worker.min.mjs",
   ]),
 ]);
 

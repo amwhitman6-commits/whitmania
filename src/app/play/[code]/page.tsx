@@ -1,366 +1,525 @@
 "use client";
 
-import { useState, useEffect } from "react";
+// The student device. It follows the session rather than running its own game:
+// the phase, the question, and the countdown all come from the server, so a
+// student who joins late, refreshes, or loses wifi for ten seconds lands back
+// on exactly the question the class is actually on.
+
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import {
   Gamepad2,
   Clock,
   Zap,
-  Trophy,
   Flame,
-  Shield,
   Star,
-  BookOpen,
+  Loader2,
+  AlertTriangle,
+  CheckCircle2,
+  XCircle,
   ArrowRight,
 } from "lucide-react";
-import { DEMO_QUESTIONS, DEMO_PLAYERS, AVAILABLE_POWERUPS } from "@/lib/demo-data";
-import { calculateScore, generateDisplayName } from "@/lib/utils";
-import type { Question, Powerup } from "@/types";
+import { generateDisplayName } from "@/lib/utils";
+import { useLiveSession } from "@/lib/use-live-session";
+import {
+  ensureStudentIdentity,
+  findMyPlayer,
+  findSessionByCode,
+  getPlayer,
+  joinSession,
+  OPTION_LETTERS,
+  submitAnswer,
+  type SubmitResult,
+} from "@/lib/live";
 
-type Phase = "waiting" | "playing" | "answer_result" | "leaderboard" | "study_plan";
+const OPTION_STYLES = [
+  "border-dim/30 bg-raised text-chalk",
+  "border-dim/30 bg-raised text-chalk",
+  "border-dim/30 bg-raised text-chalk",
+  "border-dim/30 bg-raised text-chalk",
+];
+
+/** Remembering the player id survives a refresh without creating a second player. */
+const playerKey = (sessionId: string) => `ma:player:${sessionId}`;
+const NAME_KEY = "ma:name";
+
+interface MyAnswer {
+  questionId: string;
+  selected: string;
+  result: SubmitResult | null;
+}
 
 export default function PlayGamePage() {
-  const [phase, setPhase] = useState<Phase>("waiting");
-  const [playerName] = useState(generateDisplayName());
-  const [currentQ, setCurrentQ] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(0);
-  const [score, setScore] = useState(0);
-  const [streak, setStreak] = useState(0);
-  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
-  const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
-  const [pointsEarned, setPointsEarned] = useState(0);
-  const [answers, setAnswers] = useState<{ questionId: string; correct: boolean }[]>([]);
-  const [shuffledOptions, setShuffledOptions] = useState<string[]>([]);
-  const [powerups] = useState<Powerup[]>([AVAILABLE_POWERUPS[2]]); // Demo: give one powerup
-  const [multiplierActive, setMultiplierActive] = useState(false);
+  const params = useParams<{ code: string }>();
+  const code = (params.code ?? "").toUpperCase();
 
-  const question = DEMO_QUESTIONS[currentQ];
-  const totalQuestions = DEMO_QUESTIONS.length;
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [playerId, setPlayerId] = useState<string | null>(null);
+  const [nameDraft, setNameDraft] = useState("");
+  const [lookupError, setLookupError] = useState<string | null>(null);
+  const [joining, setJoining] = useState(false);
+  const [resolving, setResolving] = useState(true);
+  const [myAnswer, setMyAnswer] = useState<MyAnswer | null>(null);
+  const [freeText, setFreeText] = useState("");
 
-  // Shuffle options when question changes
+  const timeoutSubmittedRef = useRef<string | null>(null);
+
+  // Give the device an identity, find the session behind the code, then
+  // re-attach to the player this device already owns.
   useEffect(() => {
-    if (!question) return;
-    const opts = [question.correctAnswer, ...question.distractors];
-    setShuffledOptions(opts.sort(() => Math.random() - 0.5));
-  }, [currentQ, question]);
+    let cancelled = false;
+    (async () => {
+      try {
+        const userId = await ensureStudentIdentity();
+        const session = await findSessionByCode(code);
+        if (cancelled) return;
+        if (!session) {
+          setLookupError(`No live game found with code ${code}.`);
+          setResolving(false);
+          return;
+        }
+        setSessionId(session.id);
 
-  // Auto-start after "waiting" for 3 seconds
-  useEffect(() => {
-    if (phase !== "waiting") return;
-    const timer = setTimeout(() => {
-      setPhase("playing");
-      setTimeLeft(DEMO_QUESTIONS[0]?.timeLimit || 20);
-    }, 2000);
-    return () => clearTimeout(timer);
-  }, [phase]);
+        // Fast path: the id this browser wrote down last time. Checked against
+        // our own auth user, so a copied link can't claim someone else's score.
+        const storedId = localStorage.getItem(playerKey(session.id));
+        if (storedId) {
+          const stored = await getPlayer(storedId);
+          if (cancelled) return;
+          if (stored && stored.userId === userId) {
+            setPlayerId(stored.id);
+            setResolving(false);
+            return;
+          }
+          localStorage.removeItem(playerKey(session.id));
+        }
 
-  // Timer
-  useEffect(() => {
-    if (phase !== "playing" || timeLeft <= 0) return;
-    const timer = setTimeout(() => setTimeLeft((t) => t - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [phase, timeLeft]);
+        // Slow path: ask the database who this user already is in this session.
+        // Covers a cleared cache, a second tab, or a device that joined before
+        // it wrote anything down.
+        const mine = await findMyPlayer(session.id);
+        if (cancelled) return;
+        if (mine) {
+          localStorage.setItem(playerKey(session.id), mine.id);
+          setPlayerId(mine.id);
+          setResolving(false);
+          return;
+        }
 
-  // Auto-submit on timeout
+        setNameDraft(localStorage.getItem(NAME_KEY) || generateDisplayName());
+        setResolving(false);
+      } catch (err: unknown) {
+        if (!cancelled) {
+          setLookupError(err instanceof Error ? err.message : "Couldn't reach the game.");
+          setResolving(false);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [code]);
+
+  const { state, players, remaining, fraction, loading, error } = useLiveSession(
+    playerId ? sessionId : null
+  );
+
+  const me = players.find((p) => p.id === playerId) ?? null;
+  const questionId = state?.questionId ?? null;
+  const answeredThis = myAnswer?.questionId === questionId ? myAnswer : null;
+
+  const send = useCallback(
+    async (selected: string) => {
+      if (!playerId || !questionId) return;
+      setMyAnswer({ questionId, selected, result: null });
+      try {
+        const result = await submitAnswer(playerId, questionId, selected);
+        setMyAnswer({ questionId, selected, result });
+      } catch {
+        setMyAnswer({ questionId, selected, result: { ok: false, error: "network" } });
+      }
+    },
+    [playerId, questionId]
+  );
+
+  // Running out of time counts as a miss, the same as it did before — it keeps
+  // the streak and the accuracy figures honest.
+  const expired = state?.phase === "question" && remaining === 0 && state.status !== "paused";
   useEffect(() => {
-    if (phase === "playing" && timeLeft === 0 && selectedAnswer === null) {
-      handleAnswer("__timeout__");
+    if (!expired || !questionId || answeredThis) return;
+    if (timeoutSubmittedRef.current === questionId) return;
+    timeoutSubmittedRef.current = questionId;
+    void send("");
+  }, [expired, questionId, answeredThis, send]);
+
+  async function handleJoin() {
+    if (!sessionId) return;
+    setJoining(true);
+    try {
+      const name = nameDraft.trim() || generateDisplayName();
+      const player = await joinSession(sessionId, name);
+      localStorage.setItem(playerKey(sessionId), player.id);
+      localStorage.setItem(NAME_KEY, player.displayName);
+      setPlayerId(player.id);
+    } catch (err: unknown) {
+      setLookupError(err instanceof Error ? err.message : "Couldn't join the game.");
+    } finally {
+      setJoining(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [timeLeft, phase]);
+  }
 
-  const handleAnswer = (answer: string) => {
-    if (selectedAnswer !== null) return;
-    setSelectedAnswer(answer);
+  // ───── error / loading / name entry ─────
 
-    const correct = answer === question.correctAnswer;
-    setIsCorrect(correct);
-
-    const timeTaken = ((question.timeLimit - timeLeft) * 1000);
-    const scoreResult = calculateScore(
-      correct,
-      timeTaken,
-      question.timeLimit * 1000,
-      correct ? streak : 0
+  const shown = lookupError ?? error;
+  if (shown) {
+    return (
+      <Shell>
+        <div className="text-center max-w-sm">
+          <AlertTriangle className="w-8 h-8 text-beacon mx-auto mb-4" />
+          <h2 className="text-lg font-bold mb-2">Can&apos;t join that game</h2>
+          <p className="text-sm text-dim mb-6">{shown}</p>
+          <Link href="/join" className="text-sm text-correct hover:underline">
+            ← Try another code
+          </Link>
+        </div>
+      </Shell>
     );
+  }
 
-    const earned = multiplierActive ? scoreResult.points * 2 : scoreResult.points;
-    setPointsEarned(earned);
-    setScore((prev) => prev + earned);
-    setStreak(correct ? streak + 1 : 0);
-    setAnswers((prev) => [...prev, { questionId: question.id, correct }]);
-    setMultiplierActive(false);
+  if (resolving) {
+    return (
+      <Shell>
+        <Loader2 className="w-6 h-6 animate-spin text-correct" />
+      </Shell>
+    );
+  }
 
-    setTimeout(() => setPhase("answer_result"), 500);
-  };
+  if (!playerId) {
+    return (
+      <Shell>
+        <div className="w-full max-w-sm">
+          <p className="text-center text-sm text-dim mb-1">Joining game</p>
+          <p className="text-center text-2xl font-mono font-bold text-chalk mb-6">{code}</p>
+          <label className="block text-sm font-medium mb-2">Your name</label>
+          <div className="flex gap-2 mb-2">
+            <input
+              type="text"
+              value={nameDraft}
+              readOnly
+              className="flex-1 px-4 py-3 rounded-[2px] bg-raised border border-dim/30 text-sm focus:outline-none"
+            />
+            <button
+              onClick={() => setNameDraft(generateDisplayName())}
+              title="Get a new random name"
+              className="px-3 rounded-[2px] bg-raised border border-dim/30 text-xs text-dim hover:text-chalk"
+            >
+              🎲
+            </button>
+          </div>
+          <p className="text-xs text-dim mb-4">Auto-generated safe display name</p>
+          <button
+            onClick={handleJoin}
+            disabled={joining}
+            className="w-full px-6 py-3 rounded-[2px] bg-correct text-on-dusk font-bold disabled:opacity-40"
+          >
+            {joining ? "Joining…" : "Join Game"}
+          </button>
+        </div>
+      </Shell>
+    );
+  }
 
-  const nextQuestion = () => {
-    if (currentQ + 1 >= totalQuestions) {
-      setPhase("study_plan");
-      return;
-    }
-    setCurrentQ((prev) => prev + 1);
-    setSelectedAnswer(null);
-    setIsCorrect(null);
-    setPointsEarned(0);
-    setPhase("playing");
-    setTimeLeft(DEMO_QUESTIONS[currentQ + 1]?.timeLimit || 20);
-  };
+  if (loading || !state) {
+    return (
+      <Shell>
+        <Loader2 className="w-6 h-6 animate-spin text-correct" />
+      </Shell>
+    );
+  }
 
-  const accuracy = answers.length > 0
-    ? Math.round((answers.filter((a) => a.correct).length / answers.length) * 100)
-    : 0;
-
-  const optionColors = [
-    { bg: "bg-neon-mint/10", border: "border-neon-mint/30", text: "text-neon-mint" },
-    { bg: "bg-neon-blue/10", border: "border-neon-blue/30", text: "text-neon-blue" },
-    { bg: "bg-neon-purple/10", border: "border-neon-purple/30", text: "text-neon-purple" },
-    { bg: "bg-neon-amber/10", border: "border-neon-amber/30", text: "text-neon-amber" },
-  ];
+  const paused = state.status === "paused";
+  const rank = me ? players.findIndex((p) => p.id === me.id) + 1 : 0;
 
   return (
-    <div className="min-h-screen flex flex-col bg-base-dark">
+    <div className="min-h-screen flex flex-col bg-ground text-chalk">
       {/* Top bar */}
-      <div className="h-14 border-b border-border-subtle flex items-center justify-between px-4 bg-surface/80 backdrop-blur-sm">
-        <div className="flex items-center gap-2">
-          <Gamepad2 className="w-5 h-5 text-neon-mint" />
-          <span className="text-sm font-bold text-neon-mint">Mastery Arcade</span>
+      <div className="h-14 border-b border-raised flex items-center justify-between px-4 bg-surface backdrop-blur-sm">
+        <div className="flex items-center gap-2 min-w-0">
+          <Gamepad2 className="w-5 h-5 text-correct shrink-0" />
+          <span className="text-sm font-medium truncate">
+            {me?.displayName ?? "Player"}
+          </span>
         </div>
         <div className="flex items-center gap-4 text-sm">
           <div className="flex items-center gap-1.5">
-            <Flame className={`w-4 h-4 ${streak > 0 ? "text-neon-amber" : "text-text-muted"}`} />
-            <span className={streak > 0 ? "text-neon-amber font-bold" : "text-text-muted"}>
-              {streak}
+            <Flame
+              className={`w-4 h-4 ${me?.streak ? "text-beacon" : "text-dim"}`}
+            />
+            <span
+              className={`tabular-nums ${
+                me?.streak ? "text-beacon font-bold" : "text-dim"
+              }`}
+            >
+              {me?.streak ?? 0}
             </span>
           </div>
           <div className="flex items-center gap-1.5">
-            <Star className="w-4 h-4 text-neon-cyan" />
-            <span className="text-neon-cyan font-bold font-mono">
-              {score.toLocaleString()}
+            <Star className="w-4 h-4 text-chalk" />
+            <span className="text-chalk font-bold font-mono tabular-nums">
+              {(me?.score ?? 0).toLocaleString()}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Main */}
       <div className="flex-1 flex items-center justify-center p-4">
-        {/* ───── WAITING ───── */}
-        {phase === "waiting" && (
+        {/* ───── LOBBY ───── */}
+        {state.phase === "lobby" && (
           <div className="text-center">
-            <div className="w-16 h-16 rounded-2xl bg-neon-mint/10 flex items-center justify-center mx-auto mb-6 animate-pulse">
-              <Gamepad2 className="w-8 h-8 text-neon-mint" />
+            <div className="w-16 h-16 rounded-[2px] bg-correct/15 flex items-center justify-center mx-auto mb-6 animate-pulse">
+              <Gamepad2 className="w-8 h-8 text-correct" />
             </div>
-            <h2 className="text-xl font-bold mb-2">Get Ready!</h2>
-            <p className="text-text-secondary text-sm mb-2">
-              Playing as <span className="text-neon-cyan font-medium">{playerName}</span>
+            <h2 className="text-xl font-bold mb-2">You&apos;re in!</h2>
+            <p className="text-dim text-sm mb-1">
+              Playing as <span className="text-chalk font-medium">{me?.displayName}</span>
             </p>
-            <p className="text-text-muted text-xs">Game starting...</p>
+            <p className="text-dim text-xs">
+              Waiting for your teacher to start… ({players.length} here)
+            </p>
           </div>
         )}
 
-        {/* ───── PLAYING ───── */}
-        {phase === "playing" && question && (
+        {/* ───── QUESTION ───── */}
+        {state.phase === "question" && state.questionText && (
           <div className="w-full max-w-2xl mx-auto">
-            {/* Timer bar */}
             <div className="mb-4">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
                   <Clock
                     className={`w-5 h-5 ${
-                      timeLeft <= 5 ? "text-neon-red animate-pulse" : "text-neon-cyan"
+                      remaining <= 5 ? "text-missed animate-pulse" : "text-chalk"
                     }`}
                   />
                   <span
-                    className={`text-xl font-mono font-bold ${
-                      timeLeft <= 5 ? "text-neon-red" : "text-neon-cyan"
+                    className={`text-xl font-mono font-bold tabular-nums ${
+                      remaining <= 5 ? "text-missed" : "text-chalk"
                     }`}
                   >
-                    {timeLeft}
+                    {remaining}
                   </span>
+                  {paused && (
+                    <span className="text-xs text-beacon font-semibold uppercase ml-1">
+                      Paused
+                    </span>
+                  )}
                 </div>
-                <span className="text-xs text-text-muted">
-                  {currentQ + 1} / {totalQuestions}
+                <span className="text-xs text-dim font-mono tabular-nums">
+                  {state.currentQuestionIndex + 1} / {state.questionCount}
                 </span>
               </div>
-              <div className="h-1 bg-elevated rounded-full overflow-hidden">
+              <div className="h-1 bg-raised rounded-full overflow-hidden">
                 <div
-                  className={`h-full rounded-full transition-all duration-1000 ${
-                    timeLeft <= 5 ? "bg-neon-red" : "bg-neon-cyan"
+                  className={`h-full rounded-full ${
+                    paused
+                      ? "bg-beacon"
+                      : remaining <= 5
+                      ? "bg-missed"
+                      : "bg-raised"
                   }`}
-                  style={{
-                    width: `${(timeLeft / question.timeLimit) * 100}%`,
-                  }}
+                  style={{ width: `${fraction * 100}%` }}
                 />
               </div>
             </div>
 
-            {/* Question */}
-            <div className="bg-surface border border-border-subtle rounded-2xl p-6 mb-5 text-center">
-              <h2 className="text-lg font-bold leading-relaxed">
-                {question.questionText}
-              </h2>
+            <div className="bg-surface border border-raised rounded-[2px] p-6 mb-5 text-center">
+              <h2 className="text-lg font-bold leading-relaxed">{state.questionText}</h2>
             </div>
 
-            {/* Options */}
-            <div className="grid grid-cols-2 gap-3 mb-4">
-              {shuffledOptions.map((opt, i) => {
-                const colors = optionColors[i % optionColors.length];
-                return (
-                  <button
-                    key={opt}
-                    onClick={() => handleAnswer(opt)}
-                    disabled={selectedAnswer !== null}
-                    className={`p-5 rounded-xl border-2 ${colors.border} ${colors.bg} font-medium text-sm transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50`}
-                  >
-                    {opt}
-                  </button>
-                );
-              })}
-            </div>
+            {state.options && state.options.length > 0 ? (
+              <div className="grid grid-cols-2 gap-3">
+                {state.options.map((opt, i) => {
+                  const picked = answeredThis?.selected === opt;
+                  return (
+                    <button
+                      key={opt}
+                      onClick={() => send(opt)}
+                      disabled={!!answeredThis || paused}
+                      className={`p-5 rounded-[2px] border-2 flex items-center gap-3 font-medium text-sm text-left transition-all active:scale-[0.98] ${
+                        picked
+                          ? "border-correct bg-correct/15 text-correct ring-2 ring-correct"
+                          : OPTION_STYLES[i % OPTION_STYLES.length]
+                      } ${answeredThis && !picked ? "opacity-40" : ""}`}
+                    >
+                      <span className="w-6 h-6 rounded-[2px] bg-black/20 flex items-center justify-center text-xs font-bold shrink-0">
+                        {OPTION_LETTERS[i]}
+                      </span>
+                      <span className="flex-1">{opt}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={answeredThis ? answeredThis.selected : freeText}
+                  onChange={(e) => setFreeText(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && freeText.trim() && send(freeText)}
+                  disabled={!!answeredThis || paused}
+                  placeholder="Type your answer"
+                  className="flex-1 px-4 py-3 rounded-[2px] bg-raised border border-dim/30 text-sm focus:outline-none focus:border-correct/40 disabled:opacity-50"
+                />
+                <button
+                  onClick={() => send(freeText)}
+                  disabled={!!answeredThis || paused || !freeText.trim()}
+                  className="px-5 py-3 rounded-[2px] bg-correct text-on-dusk font-bold text-sm disabled:opacity-40"
+                >
+                  Send
+                </button>
+              </div>
+            )}
 
-            {/* Powerups */}
-            {powerups.length > 0 && (
-              <div className="flex justify-center gap-2">
-                {powerups.map((p) => (
-                  <button
-                    key={p.type}
-                    onClick={() => {
-                      if (p.type === "multiplier") setMultiplierActive(true);
-                    }}
-                    disabled={multiplierActive}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
-                      multiplierActive
-                        ? "bg-neon-amber/20 border-neon-amber/30 text-neon-amber"
-                        : "bg-elevated border-border-subtle text-text-secondary hover:border-neon-amber/30"
+            {answeredThis && (
+              <p className="text-center text-sm text-dim mt-4">
+                Answer locked in — waiting for the timer.
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* ───── REVEAL ───── */}
+        {state.phase === "reveal" && (
+          <div className="text-center w-full max-w-md mx-auto">
+            {(() => {
+              const correct = answeredThis?.result?.isCorrect ?? false;
+              const timedOut = !answeredThis || answeredThis.selected === "";
+              return (
+                <>
+                  <div
+                    className={`w-20 h-20 rounded-[2px] flex items-center justify-center mx-auto mb-5 ${
+                      correct ? "bg-correct/15" : "bg-missed/15"
                     }`}
                   >
-                    <span>{p.icon}</span>
-                    {p.name}
-                    {multiplierActive && " (Active!)"}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* ───── ANSWER RESULT ───── */}
-        {phase === "answer_result" && (
-          <div className="text-center w-full max-w-md mx-auto">
-            <div
-              className={`w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-6 ${
-                isCorrect ? "bg-neon-mint/10 glow-mint" : "bg-neon-red/10"
-              }`}
-            >
-              <span className="text-4xl">{isCorrect ? "✅" : "❌"}</span>
-            </div>
-            <h2 className={`text-2xl font-bold mb-2 ${isCorrect ? "text-neon-mint" : "text-neon-red"}`}>
-              {isCorrect ? "Correct!" : "Not quite!"}
-            </h2>
-            {!isCorrect && (
-              <p className="text-text-secondary text-sm mb-2">
-                The answer was:{" "}
-                <span className="text-neon-mint font-medium">
-                  {question?.correctAnswer}
-                </span>
-              </p>
-            )}
-            {pointsEarned > 0 && (
-              <div className="flex items-center justify-center gap-2 mb-2">
-                <Zap className="w-5 h-5 text-neon-amber" />
-                <span className="text-xl font-bold text-neon-amber">
-                  +{pointsEarned.toLocaleString()}
-                </span>
-              </div>
-            )}
-            {streak > 1 && (
-              <p className="text-neon-amber text-sm flex items-center justify-center gap-1">
-                <Flame className="w-4 h-4" />
-                {streak} streak! 🔥
-              </p>
-            )}
-            <button
-              onClick={nextQuestion}
-              className="mt-6 flex items-center gap-2 px-6 py-3 rounded-xl bg-neon-mint text-base-dark font-semibold text-sm mx-auto hover:bg-neon-mint/90"
-            >
-              {currentQ + 1 >= totalQuestions ? "See Results" : "Next Question"}
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        )}
-
-        {/* ───── STUDY PLAN ───── */}
-        {phase === "study_plan" && (
-          <div className="w-full max-w-lg mx-auto">
-            <div className="text-center mb-8">
-              <div className="text-5xl mb-4">🎯</div>
-              <h2 className="text-2xl font-bold mb-2">Game Complete!</h2>
-              <div className="flex items-center justify-center gap-6 mt-4">
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-neon-cyan font-mono">
-                    {score.toLocaleString()}
-                  </p>
-                  <p className="text-xs text-text-muted">Score</p>
-                </div>
-                <div className="w-px h-10 bg-border-subtle" />
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-neon-mint font-mono">
-                    {accuracy}%
-                  </p>
-                  <p className="text-xs text-text-muted">Accuracy</p>
-                </div>
-                <div className="w-px h-10 bg-border-subtle" />
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-neon-amber font-mono">
-                    {answers.filter((a) => a.correct).length}/{answers.length}
-                  </p>
-                  <p className="text-xs text-text-muted">Correct</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Study Plan */}
-            <div className="bg-surface border border-border-subtle rounded-2xl p-6">
-              <h3 className="font-semibold mb-1 flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-neon-purple" />
-                Your Study Plan
-              </h3>
-              <p className="text-xs text-text-muted mb-4">
-                Practice the concepts you missed to build mastery.
-              </p>
-
-              <div className="grid grid-cols-2 gap-3">
-                {[
-                  { mode: "Flashcards", icon: "🃏", desc: "Review key terms" },
-                  { mode: "Matching", icon: "🔗", desc: "Match concepts & definitions" },
-                  { mode: "Fill-in-the-Blank", icon: "✏️", desc: "Complete sentences" },
-                  { mode: "Retry Quiz", icon: "🔄", desc: "Try missed questions again" },
-                  { mode: "Connections", icon: "🧩", desc: "Group related concepts" },
-                  { mode: "Crossword", icon: "📝", desc: "Vocabulary puzzle" },
-                ].map(({ mode, icon, desc }) => (
-                  <button
-                    key={mode}
-                    className="p-4 rounded-xl bg-elevated border border-border-subtle hover:border-neon-purple/30 transition-all text-left"
+                    {correct ? (
+                      <CheckCircle2 className="w-10 h-10 text-correct" />
+                    ) : (
+                      <XCircle className="w-10 h-10 text-missed" />
+                    )}
+                  </div>
+                  <h2
+                    className={`text-2xl font-bold mb-2 ${
+                      correct ? "text-correct" : "text-missed"
+                    }`}
                   >
-                    <span className="text-xl mb-2 block">{icon}</span>
-                    <p className="text-sm font-medium">{mode}</p>
-                    <p className="text-xs text-text-muted">{desc}</p>
-                  </button>
-                ))}
-              </div>
+                    {correct ? "Correct!" : timedOut ? "Out of time" : "Not quite"}
+                  </h2>
+                  {!correct && state.correctAnswer && (
+                    <p className="text-dim text-sm mb-3">
+                      The answer was{" "}
+                      <span className="text-correct font-medium">
+                        {state.correctAnswer}
+                      </span>
+                    </p>
+                  )}
+                  {!!answeredThis?.result?.pointsEarned && (
+                    <div className="flex items-center justify-center gap-2 mb-2">
+                      <Zap className="w-5 h-5 text-beacon" />
+                      <span className="text-xl font-bold text-beacon tabular-nums">
+                        +{answeredThis.result.pointsEarned.toLocaleString()}
+                      </span>
+                    </div>
+                  )}
+                  {(me?.streak ?? 0) > 1 && (
+                    <p className="text-beacon text-sm flex items-center justify-center gap-1 mb-2">
+                      <Flame className="w-4 h-4" />
+                      {me?.streak} in a row!
+                    </p>
+                  )}
+                  <p className="text-xs text-dim mt-6 tabular-nums">
+                    {state.currentQuestionIndex + 1 >= state.questionCount
+                      ? "Results"
+                      : "Next question"}{" "}
+                    in {remaining}s
+                  </p>
+                </>
+              );
+            })()}
+          </div>
+        )}
+
+        {/* ───── FINISHED ───── */}
+        {state.phase === "finished" && (
+          <div className="w-full max-w-md mx-auto text-center">
+            <div className="text-5xl mb-4">🎯</div>
+            <h2 className="text-2xl font-bold mb-1">Game complete!</h2>
+            {rank > 0 && (
+              <p className="text-dim text-sm mb-6">
+                You finished #{rank} of {players.length}
+              </p>
+            )}
+
+            <div className="flex items-center justify-center gap-6 mb-8">
+              <Stat label="Score" value={(me?.score ?? 0).toLocaleString()} tone="text-chalk" />
+              <div className="w-px h-10 bg-raised" />
+              <Stat
+                label="Accuracy"
+                value={`${
+                  me && me.totalAnswered > 0
+                    ? Math.round((me.correctCount / me.totalAnswered) * 100)
+                    : 0
+                }%`}
+                tone="text-correct"
+              />
+              <div className="w-px h-10 bg-raised" />
+              <Stat
+                label="Correct"
+                value={`${me?.correctCount ?? 0}/${me?.totalAnswered ?? 0}`}
+                tone="text-beacon"
+              />
             </div>
 
-            <div className="mt-6 text-center">
-              <Link
-                href="/join"
-                className="text-sm text-text-muted hover:text-neon-mint transition-colors"
-              >
-                ← Back to Join
-              </Link>
+            <div className="bg-surface border border-raised rounded-[2px] p-5 text-left mb-6">
+              <p className="text-sm font-medium mb-1">Best streak: {me?.bestStreak ?? 0}</p>
+              <p className="text-xs text-dim">
+                Your practice is built from the questions you missed in this game.
+              </p>
             </div>
+
+            <Link
+              href={`/study/${playerId}`}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-[2px] bg-correct text-on-dusk font-bold hover:opacity-90 transition-opacity"
+            >
+              Go to my study plan
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+
+            <Link
+              href="/join"
+              className="block text-sm text-dim hover:text-correct transition-colors mt-6"
+            >
+              ← Back to Join
+            </Link>
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-ground p-4 text-chalk">
+      {children}
+    </div>
+  );
+}
+
+function Stat({ label, value, tone }: { label: string; value: string; tone: string }) {
+  return (
+    <div className="text-center">
+      <p className={`text-2xl font-bold font-mono tabular-nums ${tone}`}>{value}</p>
+      <p className="text-xs text-dim">{label}</p>
     </div>
   );
 }

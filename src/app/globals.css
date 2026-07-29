@@ -1,147 +1,399 @@
 @import "tailwindcss";
-@plugin "daisyui" {
-  themes: light --default,
-    dark,
-    arcade --prefersdark
+
+/* ============================================================================
+   Mastery Arcade — design tokens
+   See docs/BRAND_GUIDE.md (source of truth) and docs/DESIGN_SYSTEM.md (the
+   classroom constraints that survived the brand pass).
+
+   Derived from Amanda's Pinterest board: a hand-painted classroom poster.
+   Poster-paint colour on flat grounds, warm cream paper, grass green leading,
+   soft corners, hand-drawn line.
+
+   Two grounds: Daylight (teacher prep, light) and Dusk (projected gameplay,
+   deep warm green). Daylight tokens invert under data-theme="dark"; Dusk
+   tokens are constant, because a game screen is dark in every theme.
+
+   Authoring rule: style through these tokens. Never hardcode a hex in a page.
+   The one sanctioned exception is the Google mark in src/app/login/page.tsx,
+   whose colours are fixed by Google's brand terms and may not be restyled.
+   ========================================================================= */
+
+/* `dark:` responds to an explicit data-theme="dark", and to system dark when
+   the root has not been pinned to light. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
 }
 
-@theme {
-  --color-base-dark: #0d0f1a;
-  --color-surface: #151829;
-  --color-elevated: #1e2140;
-  --color-border-subtle: #2d3154;
-  --color-neon-mint: #6ee7b7;
-  --color-neon-cyan: #67e8f9;
-  --color-neon-blue: #93c5fd;
-  --color-neon-purple: #c084fc;
-  --color-neon-pink: #f0abfc;
-  --color-neon-amber: #fbbf24;
-  --color-neon-red: #fca5a5;
-  --color-text-primary: #e2e8f0;
-  --color-text-secondary: #94a3b8;
-  --color-text-muted: #64748b;
+/* ---------------------------------------------------------------- Daylight */
+/* Deliberately unlayered: these three blocks must resolve against each other
+   by specificity and source order, so they all have to live in the same layer
+   context. Moving any one of them into `@layer base` would let the plain
+   `:root` values win and the dark theme would silently stop working. */
+:root {
+  --paper: #faf5e4; /* page ground — warm cream, not white */
+  --card: #ffffff; /* content containers */
+  --fill: #f0e9d2; /* inset + hover ground on a card */
+  --rule: #c7ba92; /* hairlines */
+  --ink: #22301c; /* text — near-black biased green */
+  --muted: #5a6b4a; /* secondary text, captions */
+
+  --grass: #4e7a2a; /* PRIMARY — actions, correct, links */
+  --chartreuse: #b7d14a; /* highlight fills, selection, progress. Never text. */
+  --marigold: #f2b733; /* points, streaks, celebration — <5% of a screen */
+  --tomato: #c4402a; /* errors, delete, wrong — semantic only */
+  --cobalt: #2c6ba8; /* secondary actions */
+  --blossom: #f4a7bb; /* illustration + category coding ONLY */
+  --teal: #26766b; /* illustration + category coding ONLY */
+
+  /* Hover for filled controls. Deliberately a darker paint rather than an
+     opacity shift: fading a button toward the page ground drops its label
+     below 4.5:1 exactly when the pointer is on it. */
+  --grass-hover: #3f6321;
+  --cobalt-hover: #23568a;
+  --tomato-hover: #a33422;
+
+  /* Foreground to sit on top of a filled accent. Unlike the old palette, these
+     accents clear AA behind white unaided — the `-deep` companion tokens the
+     previous system needed are gone. See BRAND_GUIDE.md §3. */
+  --on-grass: #ffffff;
+  --on-chartreuse: #22301c;
+  --on-marigold: #22301c;
+  --on-tomato: #ffffff;
+  --on-cobalt: #ffffff;
+  --on-blossom: #22301c;
+  --on-teal: #ffffff;
+
+  /* Dusk — constant across themes. Game screens are dark, always. */
+  --ground: #1c2c18; /* deep warm green, never black */
+  --surface: #26381f; /* tiles, panels */
+  --raised: #32492a; /* elevated states */
+  --chalk: #f4efe0; /* question text, off-white */
+  --dim: #9dae8c; /* metadata, timer label */
+  --beacon: #f5c451; /* timer, game code, score — the loud one */
+  --correct: #8fcb5e;
+  --missed: #ee8a6e;
+  --on-dusk: #1c2c18; /* label on a beacon/correct/missed fill */
+
+  /* Avatar palette — drawn from the brand hues so a lobby full of students
+     still reads as one poster. Referenced by name from src/lib/utils.ts, which
+     is why these are tokens rather than hexes in TypeScript. Each is a fill
+     that carries --on-dusk-or-white per the pairing noted beside it. */
+  --avatar-0: #4e7a2a; /* grass */
+  --avatar-1: #2c6ba8; /* cobalt */
+  --avatar-2: #c4402a; /* tomato */
+  --avatar-3: #26766b; /* teal */
+  --avatar-4: #a9631a; /* amber — marigold, deepened to carry white */
+  --avatar-5: #a2569a; /* plum */
+  --avatar-6: #587522; /* olive */
+  --avatar-7: #b8506a; /* rose — blossom, deepened to carry white */
 }
 
-/* DaisyUI arcade theme */
-[data-theme="arcade"] {
-  --p: 162 75% 65%;
-  --pf: 162 75% 55%;
-  --pc: 162 75% 10%;
-  --s: 270 70% 72%;
-  --sf: 270 70% 62%;
-  --sc: 270 70% 10%;
-  --a: 45 96% 56%;
-  --af: 45 96% 46%;
-  --ac: 45 96% 10%;
-  --n: 230 30% 15%;
-  --nf: 230 30% 12%;
-  --nc: 220 20% 85%;
-  --b1: 232 40% 8%;
-  --b2: 232 35% 10%;
-  --b3: 232 30% 14%;
-  --bc: 220 20% 88%;
-  --in: 198 80% 70%;
-  --inc: 198 80% 10%;
-  --su: 162 70% 60%;
-  --suc: 162 70% 10%;
-  --wa: 45 96% 56%;
-  --wac: 45 96% 10%;
-  --er: 0 80% 72%;
-  --erc: 0 80% 10%;
-  --rounded-box: 1rem;
-  --rounded-btn: 0.75rem;
-  --rounded-badge: 1rem;
-  --animation-btn: 0.25s;
-  --animation-input: 0.2s;
-  --btn-focus-scale: 0.97;
-  --border-btn: 1px;
-  --tab-border: 1px;
-  --tab-radius: 0.5rem;
+/* -------------------------------------------------- Daylight inverted (dark)
+   Accents lighten and their foregrounds flip to near-black — the only way to
+   hold a 14px label above 4.5:1 on a dark ground. */
+:root[data-theme="dark"] {
+  --paper: #1c2c18;
+  --card: #26381f;
+  --fill: #32492a;
+  --rule: #3e5634;
+  --ink: #f4efe0;
+  --muted: #9dae8c;
+
+  --grass: #8fcb5e;
+  --chartreuse: #c8de6b;
+  --marigold: #f5c451;
+  --tomato: #ee8a6e;
+  --cobalt: #7fb0dc;
+  --blossom: #f4a7bb;
+  --teal: #5fbaac;
+
+  /* Lighter on hover here — the fill is already light and the label is dark. */
+  --grass-hover: #a3d977;
+  --cobalt-hover: #9ac4e6;
+  --tomato-hover: #f4a08a;
+
+  --on-grass: #1c2c18;
+  --on-chartreuse: #1c2c18;
+  --on-marigold: #1c2c18;
+  --on-tomato: #1c2c18;
+  --on-cobalt: #1c2c18;
+  --on-blossom: #1c2c18;
+  --on-teal: #1c2c18;
+
+  --avatar-0: #8fcb5e;
+  --avatar-1: #7fb0dc;
+  --avatar-2: #ee8a6e;
+  --avatar-3: #5fbaac;
+  --avatar-4: #f5c451;
+  --avatar-5: #d59ecd;
+  --avatar-6: #b7d14a;
+  --avatar-7: #f4a7bb;
 }
 
-/* Global styles */
-html {
-  scroll-behavior: smooth;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1c2c18;
+    --card: #26381f;
+    --fill: #32492a;
+    --rule: #3e5634;
+    --ink: #f4efe0;
+    --muted: #9dae8c;
+
+    --grass: #8fcb5e;
+    --chartreuse: #c8de6b;
+    --marigold: #f5c451;
+    --tomato: #ee8a6e;
+    --cobalt: #7fb0dc;
+    --blossom: #f4a7bb;
+    --teal: #5fbaac;
+
+    --grass-hover: #a3d977;
+    --cobalt-hover: #9ac4e6;
+    --tomato-hover: #f4a08a;
+
+    --on-grass: #1c2c18;
+    --on-chartreuse: #1c2c18;
+    --on-marigold: #1c2c18;
+    --on-tomato: #1c2c18;
+    --on-cobalt: #1c2c18;
+    --on-blossom: #1c2c18;
+    --on-teal: #1c2c18;
+
+    --avatar-0: #8fcb5e;
+    --avatar-1: #7fb0dc;
+    --avatar-2: #ee8a6e;
+    --avatar-3: #5fbaac;
+    --avatar-4: #f5c451;
+    --avatar-5: #d59ecd;
+    --avatar-6: #b7d14a;
+    --avatar-7: #f4a7bb;
+  }
 }
 
-body {
-  background: var(--color-base-dark);
-  color: var(--color-text-primary);
-  font-family: var(--font-sans, "Inter", system-ui, sans-serif);
+/* ============================================================================
+   Tailwind theme — `inline` so every utility emits var(), which is what lets
+   the values above be swapped at runtime by the theme toggle.
+   ========================================================================= */
+@theme inline {
+  /* Daylight — teacher surfaces */
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-fill: var(--fill);
+  --color-rule: var(--rule);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-grass: var(--grass);
+  --color-chartreuse: var(--chartreuse);
+  --color-marigold: var(--marigold);
+  --color-tomato: var(--tomato);
+  --color-cobalt: var(--cobalt);
+  --color-blossom: var(--blossom);
+  --color-teal: var(--teal);
+  --color-grass-hover: var(--grass-hover);
+  --color-cobalt-hover: var(--cobalt-hover);
+  --color-tomato-hover: var(--tomato-hover);
+  --color-on-grass: var(--on-grass);
+  --color-on-chartreuse: var(--on-chartreuse);
+  --color-on-marigold: var(--on-marigold);
+  --color-on-tomato: var(--on-tomato);
+  --color-on-cobalt: var(--on-cobalt);
+  --color-on-blossom: var(--on-blossom);
+  --color-on-teal: var(--on-teal);
+
+  /* Dusk — game surfaces */
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-chalk: var(--chalk);
+  --color-dim: var(--dim);
+  --color-beacon: var(--beacon);
+  --color-correct: var(--correct);
+  --color-missed: var(--missed);
+  --color-on-dusk: var(--on-dusk);
+
+  /* Type — three voices. The display voice is a warm rounded face; the board
+     contains no serif type at all, and its two lettering pins are both round
+     hand-drawn caps.
+
+     No webfont from a CDN: the CSP blocks them, and a projector must never
+     wait on a network font to paint a question. This is the system-rounded
+     stack, which renders genuinely rounded on macOS and iPadOS and falls back
+     to plain system sans on a Chromebook. BRAND_GUIDE.md §6 recommends
+     self-hosting one weight in public/fonts/ to fix the Chromebook case —
+     that needs a licensed font file and is still open. */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-display: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN",
+    Nunito, "Varela Round", Quicksand, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+
+  /* Soft corners. Overriding the whole scale means a stray `rounded-lg` inside
+     a vendored component still lands on-brand. `rounded-full` is hardcoded in
+     Tailwind, so true circles stay round. Nothing on the board has a hard
+     corner — this replaces the old 2px rule. */
+  --radius: 14px;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 24px;
+  --radius-3xl: 28px;
+  --radius-4xl: 32px;
+
+  /* Motion — three animations, each marking a real state change. */
+  --animate-timer-ring: timer-ring 1s linear infinite;
+  --animate-reveal: reveal 220ms ease-out both;
+  --animate-rank-shift: rank-shift 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-/* Glow effects */
-.glow-mint {
-  box-shadow: 0 0 20px rgba(110, 231, 183, 0.15), 0 0 60px rgba(110, 231, 183, 0.05);
+/* ============================================================================
+   Base
+   ========================================================================= */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    /* Figures are tabular everywhere. A countdown whose digits change width as
+       it ticks is the kind of small wrongness thirty students notice at once. */
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Paper grain. The cheapest way to get the board's made-by-hand feeling —
+     one inline SVG turbulence, no network request, no image file. Kept far
+     below the threshold where it would register as noise on a projector, and
+     dropped entirely for anyone who has asked for reduced motion/contrast. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+
+  @media (prefers-contrast: more) {
+    body::before {
+      display: none;
+    }
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--chartreuse) 45%, transparent);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--grass);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--paper);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--rule);
+    border: 2px solid var(--paper);
+    border-radius: 99px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--muted);
+  }
 }
 
-.glow-purple {
-  box-shadow: 0 0 20px rgba(192, 132, 252, 0.15), 0 0 60px rgba(192, 132, 252, 0.05);
+/* ============================================================================
+   Type utilities — the three voices.
+   Colour is left to the caller so each composes on either ground.
+   ========================================================================= */
+
+/* Score-and-code voice: timers, scores, codes, counts, table figures. */
+@utility figures {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
 }
 
-.glow-amber {
-  box-shadow: 0 0 20px rgba(251, 191, 36, 0.15), 0 0 60px rgba(251, 191, 36, 0.05);
+/* Spaced-capitals voice: section labels and stat keys. */
+@utility label-key {
+  font-size: 0.6875rem;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
-.glow-cyan {
-  box-shadow: 0 0 20px rgba(103, 232, 249, 0.15), 0 0 60px rgba(103, 232, 249, 0.05);
+/* A projected question never drops below 24px. */
+@utility projected {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.2vw, 3rem);
+  line-height: 1.2;
 }
 
-.text-glow-mint {
-  text-shadow: 0 0 20px rgba(110, 231, 183, 0.3);
+/* The largest thing on a Dusk screen — timer, game code — sized for a student
+   thirty feet away rather than for a laptop. */
+@utility beacon-figure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(3rem, 9vw, 7rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
 }
 
-.text-glow-purple {
-  text-shadow: 0 0 20px rgba(192, 132, 252, 0.3);
+/* ============================================================================
+   Keyframes for the three sanctioned animations
+   ========================================================================= */
+@keyframes timer-ring {
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
-.text-glow-amber {
-  text-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-/* Gradient text */
-.gradient-text {
-  background: linear-gradient(135deg, var(--color-neon-mint), var(--color-neon-cyan), var(--color-neon-purple));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+@keyframes rank-shift {
+  from {
+    transform: translateY(var(--rank-delta, 0));
+  }
+  to {
+    transform: none;
+  }
 }
 
-/* Card hover */
-.card-hover {
-  transition: all 0.3s ease;
-  border: 1px solid var(--color-border-subtle);
-}
-
-.card-hover:hover {
-  border-color: rgba(110, 231, 183, 0.3);
-  box-shadow: 0 0 30px rgba(110, 231, 183, 0.08);
-  transform: translateY(-2px);
-}
-
-/* Subtle grid background */
-.bg-grid {
-  background-image:
-    linear-gradient(rgba(110, 231, 183, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(110, 231, 183, 0.03) 1px, transparent 1px);
-  background-size: 60px 60px;
-}
-
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--color-surface);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--color-border-subtle);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-text-muted);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

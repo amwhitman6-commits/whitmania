@@ -1,166 +1,218 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+// The projector view. It renders whatever the database says the game is doing
+// right now — it does not drive the game itself. Timing, scoring and
+// advancing all happen server-side, so this screen and thirty student devices
+// can never disagree about which question is up or how long is left.
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import {
   ArrowLeft,
   PlayCircle,
   PauseCircle,
   SkipForward,
   Users,
-  Trophy,
   Clock,
   CheckCircle2,
-  XCircle,
   BarChart3,
+  Loader2,
+  AlertTriangle,
+  Power,
 } from "lucide-react";
-import { DEMO_GAMES, DEMO_QUESTIONS, DEMO_PLAYERS } from "@/lib/demo-data";
-import type { PlayerState, Question } from "@/types";
+import { useLiveSession } from "@/lib/use-live-session";
+import { useClientValue } from "@/lib/use-client-value";
+import {
+  closeSession,
+  getOrCreateSessionForGame,
+  OPTION_LETTERS,
+  pauseSession,
+  resumeSession,
+  skipPhase,
+  startSession,
+  type LivePlayer,
+} from "@/lib/live";
 
-type GamePhase = "lobby" | "question" | "results" | "leaderboard" | "finished";
+const OPTION_STYLES = [
+  "border-dim/30 bg-raised text-chalk",
+  "border-dim/30 bg-raised text-chalk",
+  "border-dim/30 bg-raised text-chalk",
+  "border-dim/30 bg-raised text-chalk",
+];
+
+function initials(name: string) {
+  return name
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
 
 export default function LiveGamePage() {
-  const game = DEMO_GAMES[0];
-  const [phase, setPhase] = useState<GamePhase>("lobby");
-  const [currentQ, setCurrentQ] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(0);
-  const [players, setPlayers] = useState<PlayerState[]>([]);
-  const [answeredCount, setAnsweredCount] = useState(0);
-  const [showResults, setShowResults] = useState(false);
+  const params = useParams<{ id: string }>();
+  const gameId = params.id;
 
-  // Simulate players joining in lobby
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [bootError, setBootError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  // Whatever address this projector is actually on — localhost while Amanda is
+  // testing, the real domain in class.
+  const joinUrl = useClientValue(
+    () => `${window.location.host}/join`,
+    "masteryarcade.com/join"
+  );
+
+  // Opens the session — or picks the existing one back up, so refreshing the
+  // projector mid-lesson doesn't invalidate the code on the whiteboard.
   useEffect(() => {
-    if (phase !== "lobby") return;
-    const interval = setInterval(() => {
-      setPlayers((prev) => {
-        if (prev.length >= DEMO_PLAYERS.length) {
-          clearInterval(interval);
-          return prev;
+    let cancelled = false;
+    getOrCreateSessionForGame(gameId)
+      .then((id) => {
+        if (!cancelled) setSessionId(id);
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setBootError(err instanceof Error ? err.message : "Couldn't start a session.");
         }
-        return [...prev, { ...DEMO_PLAYERS[prev.length], score: 0, correctCount: 0, totalAnswered: 0, streak: 0, accuracy: 0 }];
       });
-    }, 800);
-    return () => clearInterval(interval);
-  }, [phase]);
+    return () => {
+      cancelled = true;
+    };
+  }, [gameId]);
 
-  // Timer countdown
-  useEffect(() => {
-    if (phase !== "question" || timeLeft <= 0) return;
-    const timer = setTimeout(() => setTimeLeft((t) => t - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [phase, timeLeft]);
+  const { state, players, remaining, fraction, answeredPlayerIds, loading, error, refresh } =
+    useLiveSession(sessionId, { isHost: true });
 
-  // Simulate answers coming in
-  useEffect(() => {
-    if (phase !== "question") return;
-    const interval = setInterval(() => {
-      setAnsweredCount((prev) => {
-        if (prev >= players.length) {
-          clearInterval(interval);
-          return prev;
-        }
-        return prev + 1;
-      });
-    }, 600);
-    return () => clearInterval(interval);
-  }, [phase, players.length]);
-
-  const question = DEMO_QUESTIONS[currentQ];
-
-  const startGame = () => {
-    setPhase("question");
-    setTimeLeft(question?.timeLimit || 20);
-    setAnsweredCount(0);
-  };
-
-  const showQuestionResults = () => {
-    setPhase("results");
-    // Update player scores with demo data
-    setPlayers(
-      DEMO_PLAYERS.slice(0, players.length).map((p, i) => ({
-        ...p,
-        score: Math.round(p.score * ((currentQ + 1) / DEMO_QUESTIONS.length)),
-        correctCount: Math.round(p.correctCount * ((currentQ + 1) / DEMO_QUESTIONS.length)),
-        totalAnswered: currentQ + 1,
-      }))
-    );
-  };
-
-  const showLeaderboard = () => {
-    setPhase("leaderboard");
-  };
-
-  const nextQuestion = () => {
-    if (currentQ + 1 >= DEMO_QUESTIONS.length) {
-      setPhase("finished");
-      setPlayers(DEMO_PLAYERS.slice(0, players.length));
-      return;
+  async function run(action: () => Promise<unknown>) {
+    setBusy(true);
+    try {
+      await action();
+      refresh();
+    } catch (err) {
+      setBootError(err instanceof Error ? err.message : "That didn't work.");
+    } finally {
+      setBusy(false);
     }
-    setCurrentQ((prev) => prev + 1);
-    setPhase("question");
-    setTimeLeft(DEMO_QUESTIONS[currentQ + 1]?.timeLimit || 20);
-    setAnsweredCount(0);
-  };
+  }
+
+  const shown = bootError ?? error;
+  if (shown) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6 bg-ground text-chalk">
+        <div className="max-w-md text-center">
+          <AlertTriangle className="w-8 h-8 text-beacon mx-auto mb-4" />
+          <h1 className="text-lg font-bold mb-2">Can&apos;t host this game</h1>
+          <p className="text-sm text-dim mb-6">{shown}</p>
+          <Link
+            href={`/dashboard/games/${gameId}`}
+            className="text-sm text-correct hover:underline"
+          >
+            ← Back to the game
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (loading || !state) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-ground text-chalk">
+        <Loader2 className="w-6 h-6 animate-spin text-correct" />
+      </div>
+    );
+  }
+
+  if (state.questionCount === 0) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6 bg-ground text-chalk">
+        <div className="max-w-md text-center">
+          <h1 className="text-lg font-bold mb-2">This game has no questions yet</h1>
+          <p className="text-sm text-dim mb-6">
+            Add some questions and then host it with your class.
+          </p>
+          <Link
+            href={`/dashboard/games/${gameId}/edit`}
+            className="text-sm text-correct hover:underline"
+          >
+            Edit questions →
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const paused = state.status === "paused";
+  const ranked = [...players].sort((a, b) => b.score - a.score);
+  const inPlay = state.phase === "question" || state.phase === "reveal";
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-ground text-chalk">
       {/* Top bar */}
-      <div className="h-14 border-b border-border-subtle flex items-center justify-between px-4 bg-surface/80 backdrop-blur-sm">
+      <div className="h-14 border-b border-raised flex items-center justify-between px-4 bg-surface backdrop-blur-sm">
         <div className="flex items-center gap-3">
           <Link
-            href={`/dashboard/games/${game.id}`}
-            className="p-1.5 rounded-lg hover:bg-elevated text-text-muted"
+            href={`/dashboard/games/${gameId}`}
+            className="p-1.5 rounded-[2px] hover:bg-raised text-dim"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div>
-            <p className="text-sm font-semibold">{game.title}</p>
-            <p className="text-xs text-text-muted">
-              Code: <span className="text-neon-cyan font-mono">{game.gameCode}</span>
+            <p className="text-sm font-semibold">{state.gameTitle}</p>
+            <p className="text-xs text-dim">
+              Code: <span className="text-chalk font-mono">{state.sessionCode}</span>
             </p>
           </div>
         </div>
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-1.5 text-sm text-text-secondary">
+          {paused && (
+            <span className="text-xs font-semibold text-beacon uppercase tracking-wide">
+              Paused
+            </span>
+          )}
+          <div className="flex items-center gap-1.5 text-sm text-dim">
             <Users className="w-4 h-4" />
             {players.length}
           </div>
-          <div className="text-xs text-text-muted">
-            Q {currentQ + 1}/{DEMO_QUESTIONS.length}
-          </div>
+          {state.phase !== "lobby" && (
+            <div className="text-xs text-dim font-mono">
+              Q {Math.min(state.currentQuestionIndex + 1, state.questionCount)}/
+              {state.questionCount}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Main content */}
       <div className="flex-1 flex items-center justify-center p-6">
         {/* ───── LOBBY ───── */}
-        {phase === "lobby" && (
+        {state.phase === "lobby" && (
           <div className="text-center max-w-xl mx-auto w-full">
-            <div className="bg-surface border border-border-subtle rounded-2xl p-8 glow-cyan mb-6">
-              <p className="text-text-muted text-sm mb-2">Join at</p>
-              <p className="text-lg text-text-secondary mb-3 font-medium">masteryarcade.com/join</p>
+            <div className="bg-surface border border-raised rounded-[2px] p-8 mb-6">
+              <p className="text-dim text-sm mb-2">Join at</p>
+              <p className="text-lg text-dim mb-3 font-medium">{joinUrl}</p>
               <div className="flex justify-center gap-2 mb-6">
-                {(game.gameCode || "").split("").map((char, i) => (
+                {state.sessionCode.split("").map((char, i) => (
                   <div
                     key={i}
-                    className="w-14 h-16 rounded-xl bg-elevated border border-border-subtle flex items-center justify-center text-3xl font-bold text-neon-cyan"
+                    className="w-14 h-16 rounded-[2px] bg-raised border border-dim/30 flex items-center justify-center text-3xl font-bold text-chalk font-mono"
                   >
                     {char}
                   </div>
                 ))}
               </div>
-              <div className="flex items-center justify-center gap-2 text-sm text-text-secondary">
+              <div className="flex items-center justify-center gap-2 text-sm text-dim">
                 <Users className="w-4 h-4" />
                 {players.length} player{players.length !== 1 ? "s" : ""} joined
               </div>
             </div>
 
-            {/* Player list */}
-            <div className="flex flex-wrap justify-center gap-2 mb-8">
+            <div className="flex flex-wrap justify-center gap-2 mb-8 min-h-8">
               {players.map((p) => (
                 <div
-                  key={p.studentId}
-                  className="px-3 py-1.5 rounded-full text-sm font-medium animate-pulse"
+                  key={p.id}
+                  className="px-3 py-1.5 rounded-full text-sm font-medium"
                   style={{
                     backgroundColor: p.avatarColor + "20",
                     color: p.avatarColor,
@@ -171,219 +223,221 @@ export default function LiveGamePage() {
                   {p.displayName}
                 </div>
               ))}
+              {players.length === 0 && (
+                <p className="text-sm text-dim">
+                  Waiting for students to join…
+                </p>
+              )}
             </div>
 
             <button
-              onClick={startGame}
-              disabled={players.length === 0}
-              className="flex items-center gap-2 px-8 py-3.5 rounded-xl bg-neon-mint text-base-dark font-bold text-base mx-auto disabled:opacity-40 hover:bg-neon-mint/90 transition-all glow-mint"
+              onClick={() => run(() => startSession(state.sessionId))}
+              disabled={busy}
+              className="flex items-center gap-2 px-8 py-3.5 rounded-[2px] bg-correct text-on-dusk font-bold text-base mx-auto disabled:opacity-40 hover:bg-correct/15 transition-all"
             >
               <PlayCircle className="w-5 h-5" />
               Start Game
             </button>
+            <p className="text-xs text-dim mt-3">
+              Questions advance on their own — the timer runs the game.
+            </p>
           </div>
         )}
 
-        {/* ───── QUESTION ───── */}
-        {phase === "question" && question && (
+        {/* ───── QUESTION + REVEAL ───── */}
+        {inPlay && state.questionText && (
           <div className="w-full max-w-3xl mx-auto">
-            {/* Timer + progress */}
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <Clock className={`w-5 h-5 ${timeLeft <= 5 ? "text-neon-red animate-pulse" : "text-neon-cyan"}`} />
-                <span className={`text-2xl font-mono font-bold ${timeLeft <= 5 ? "text-neon-red" : "text-neon-cyan"}`}>
-                  {timeLeft}s
+                <Clock
+                  className={`w-5 h-5 ${
+                    state.phase === "reveal"
+                      ? "text-chalk"
+                      : remaining <= 5
+                      ? "text-missed"
+                      : "text-chalk"
+                  }`}
+                />
+                <span
+                  className={`text-3xl font-mono font-bold tabular-nums ${
+                    state.phase === "reveal"
+                      ? "text-chalk"
+                      : remaining <= 5
+                      ? "text-missed"
+                      : "text-chalk"
+                  }`}
+                >
+                  {remaining}s
                 </span>
+                {state.phase === "reveal" && (
+                  <span className="text-sm text-dim ml-1">
+                    until{" "}
+                    {state.currentQuestionIndex + 1 >= state.questionCount
+                      ? "results"
+                      : "next question"}
+                  </span>
+                )}
               </div>
-              <div className="text-sm text-text-muted">
-                {answeredCount}/{players.length} answered
+              <div className="text-sm text-dim font-mono tabular-nums">
+                {answeredPlayerIds.size}/{players.length} answered
               </div>
             </div>
 
-            {/* Question */}
-            <div className="bg-surface border border-border-subtle rounded-2xl p-8 mb-6">
-              <p className="text-xs text-text-muted mb-2">Question {currentQ + 1}</p>
-              <h2 className="text-xl font-bold leading-relaxed">
-                {question.questionText}
-              </h2>
+            {/* Timer bar */}
+            <div className="h-1.5 bg-raised rounded-full overflow-hidden mb-6">
+              <div
+                className={`h-full rounded-full ${
+                  paused
+                    ? "bg-beacon"
+                    : state.phase === "reveal"
+                    ? "bg-raised"
+                    : remaining <= 5
+                    ? "bg-missed"
+                    : "bg-raised"
+                }`}
+                style={{ width: `${fraction * 100}%` }}
+              />
             </div>
 
-            {/* Answer options */}
-            <div className="grid grid-cols-2 gap-3 mb-8">
-              {[question.correctAnswer, ...question.distractors]
-                .sort(() => Math.random() - 0.5)
-                .map((opt, i) => {
-                  const colors = [
-                    "border-neon-mint/30 bg-neon-mint/5",
-                    "border-neon-blue/30 bg-neon-blue/5",
-                    "border-neon-purple/30 bg-neon-purple/5",
-                    "border-neon-amber/30 bg-neon-amber/5",
-                  ];
+            <div className="bg-surface border border-raised rounded-[2px] p-8 mb-6">
+              <p className="text-xs text-dim mb-2 uppercase tracking-wide">
+                Question {state.currentQuestionIndex + 1}
+              </p>
+              <h2 className="text-2xl font-bold leading-relaxed">{state.questionText}</h2>
+            </div>
+
+            {/* Options — fixed order, decided by the server, never reshuffled */}
+            {state.options && state.options.length > 0 ? (
+              <div className="grid grid-cols-2 gap-3 mb-8">
+                {state.options.map((opt, i) => {
+                  const isCorrect =
+                    state.phase === "reveal" && opt === state.correctAnswer;
+                  const dimmed = state.phase === "reveal" && !isCorrect;
                   return (
                     <div
                       key={opt}
-                      className={`p-4 rounded-xl border ${colors[i]} text-center font-medium`}
+                      className={`p-4 rounded-[2px] border flex items-center gap-3 font-medium transition-colors ${
+                        isCorrect
+                          ? "border-correct bg-correct/15 text-correct"
+                          : dimmed
+                          ? "border-dim/30 bg-raised text-dim"
+                          : OPTION_STYLES[i % OPTION_STYLES.length]
+                      }`}
                     >
-                      {opt}
+                      <span className="w-6 h-6 rounded-[2px] bg-black/20 flex items-center justify-center text-xs font-bold shrink-0">
+                        {OPTION_LETTERS[i]}
+                      </span>
+                      <span className="flex-1 text-left">{opt}</span>
+                      {isCorrect && <CheckCircle2 className="w-5 h-5 shrink-0" />}
                     </div>
                   );
                 })}
-            </div>
+              </div>
+            ) : (
+              <div className="mb-8 text-center">
+                {state.phase === "reveal" ? (
+                  <p className="text-lg">
+                    <span className="text-dim text-sm block mb-1">Answer</span>
+                    <span className="text-correct font-bold">{state.correctAnswer}</span>
+                  </p>
+                ) : (
+                  <p className="text-sm text-dim">
+                    Students are typing their answers.
+                  </p>
+                )}
+              </div>
+            )}
 
             {/* Teacher controls */}
             <div className="flex justify-center gap-3">
               <button
-                onClick={showQuestionResults}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-neon-mint text-base-dark font-semibold text-sm"
+                onClick={() =>
+                  run(() =>
+                    paused ? resumeSession(state.sessionId) : pauseSession(state.sessionId)
+                  )
+                }
+                disabled={busy}
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-[2px] font-semibold text-sm border disabled:opacity-40 ${
+                  paused
+                    ? "bg-correct text-on-dusk border-transparent"
+                    : "bg-beacon/15 text-beacon border-beacon/40"
+                }`}
               >
-                <SkipForward className="w-4 h-4" />
-                Show Results
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* ───── RESULTS ───── */}
-        {phase === "results" && question && (
-          <div className="w-full max-w-3xl mx-auto text-center">
-            <h2 className="text-lg font-bold mb-6">
-              {question.questionText}
-            </h2>
-
-            <div className="grid grid-cols-2 gap-3 mb-8">
-              {[question.correctAnswer, ...question.distractors].map((opt) => (
-                <div
-                  key={opt}
-                  className={`p-4 rounded-xl border text-center font-medium ${
-                    opt === question.correctAnswer
-                      ? "border-neon-mint bg-neon-mint/10 text-neon-mint"
-                      : "border-border-subtle bg-elevated/50 text-text-muted"
-                  }`}
-                >
-                  {opt === question.correctAnswer && (
-                    <CheckCircle2 className="w-4 h-4 inline mr-2" />
-                  )}
-                  {opt !== question.correctAnswer && (
-                    <XCircle className="w-4 h-4 inline mr-2 opacity-50" />
-                  )}
-                  {opt}
-                </div>
-              ))}
-            </div>
-
-            <div className="flex justify-center gap-3">
-              <button
-                onClick={showLeaderboard}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-neon-purple/10 text-neon-purple border border-neon-purple/20 font-semibold text-sm"
-              >
-                <Trophy className="w-4 h-4" />
-                Leaderboard
+                {paused ? (
+                  <>
+                    <PlayCircle className="w-4 h-4" />
+                    Resume
+                  </>
+                ) : (
+                  <>
+                    <PauseCircle className="w-4 h-4" />
+                    Pause
+                  </>
+                )}
               </button>
               <button
-                onClick={nextQuestion}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-neon-mint text-base-dark font-semibold text-sm"
+                onClick={() => run(() => skipPhase(state.sessionId))}
+                disabled={busy}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-[2px] bg-raised border border-dim/30 text-dim font-semibold text-sm disabled:opacity-40 hover:text-chalk"
               >
                 <SkipForward className="w-4 h-4" />
-                {currentQ + 1 >= DEMO_QUESTIONS.length ? "Finish" : "Next Question"}
+                {state.phase === "question" ? "Reveal now" : "Next now"}
               </button>
-            </div>
-          </div>
-        )}
-
-        {/* ───── LEADERBOARD ───── */}
-        {phase === "leaderboard" && (
-          <div className="w-full max-w-md mx-auto">
-            <h2 className="text-xl font-bold text-center mb-6 flex items-center justify-center gap-2">
-              <Trophy className="w-5 h-5 text-neon-amber" />
-              Leaderboard
-            </h2>
-            <div className="space-y-2">
-              {players
-                .sort((a, b) => b.score - a.score)
-                .map((p, i) => (
-                  <div
-                    key={p.studentId}
-                    className={`flex items-center gap-3 p-3 rounded-xl ${
-                      i === 0
-                        ? "bg-neon-amber/10 border border-neon-amber/20"
-                        : i === 1
-                        ? "bg-text-secondary/5 border border-text-secondary/10"
-                        : i === 2
-                        ? "bg-neon-amber/5 border border-neon-amber/10"
-                        : "bg-surface border border-border-subtle"
-                    }`}
-                  >
-                    <span className="w-7 text-center font-bold text-sm">
-                      {i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}`}
-                    </span>
-                    <div
-                      className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-base-dark"
-                      style={{ backgroundColor: p.avatarColor }}
-                    >
-                      {p.displayName.split(" ").map((w) => w[0]).join("")}
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-sm font-medium">{p.displayName}</p>
-                      <p className="text-xs text-text-muted">{p.accuracy}% accuracy</p>
-                    </div>
-                    <span className="text-sm font-mono font-bold text-neon-amber">
-                      {p.score.toLocaleString()}
-                    </span>
-                  </div>
-                ))}
-            </div>
-            <div className="mt-6 flex justify-center">
               <button
-                onClick={nextQuestion}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-neon-mint text-base-dark font-semibold text-sm"
+                onClick={() => run(() => closeSession(state.sessionId))}
+                disabled={busy}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-[2px] border border-raised text-dim font-semibold text-sm disabled:opacity-40 hover:text-missed"
               >
-                <SkipForward className="w-4 h-4" />
-                {currentQ + 1 >= DEMO_QUESTIONS.length ? "Finish Game" : "Next Question"}
+                <Power className="w-4 h-4" />
+                End
               </button>
             </div>
+
+            {paused && (
+              <p className="text-center text-xs text-beacon mt-3">
+                Timer held. Students see the same paused clock.
+              </p>
+            )}
+
+            {/* Standings during the reveal — the natural moment to look up */}
+            {state.phase === "reveal" && ranked.length > 0 && (
+              <div className="mt-8 max-w-md mx-auto">
+                <p className="text-xs uppercase tracking-wide text-dim mb-2 text-center">
+                  Standings
+                </p>
+                <Leaderboard players={ranked.slice(0, 5)} />
+              </div>
+            )}
           </div>
         )}
 
         {/* ───── FINISHED ───── */}
-        {phase === "finished" && (
-          <div className="w-full max-w-lg mx-auto text-center">
-            <div className="text-6xl mb-6">🏆</div>
+        {state.phase === "finished" && (
+          <div className="w-full max-w-md mx-auto text-center">
+            <div className="text-6xl mb-4">🏆</div>
             <h2 className="text-3xl font-bold mb-2">Game Over!</h2>
-            <p className="text-text-secondary mb-8">
-              Great game! Study plans have been generated for all students.
+            <p className="text-dim mb-8 text-sm">
+              {players.length} student{players.length !== 1 ? "s" : ""} played{" "}
+              {state.questionCount} question{state.questionCount !== 1 ? "s" : ""}.
             </p>
 
-            {/* Top 3 */}
-            <div className="flex justify-center gap-4 mb-8">
-              {players.slice(0, 3).map((p, i) => (
-                <div key={p.studentId} className="text-center">
-                  <div
-                    className={`w-16 h-16 rounded-full flex items-center justify-center text-lg font-bold text-base-dark mx-auto mb-2 ${
-                      i === 0 ? "ring-4 ring-neon-amber/30" : ""
-                    }`}
-                    style={{ backgroundColor: p.avatarColor }}
-                  >
-                    {p.displayName.split(" ").map((w) => w[0]).join("")}
-                  </div>
-                  <p className="text-sm font-medium">{p.displayName}</p>
-                  <p className="text-xs font-mono text-neon-amber">
-                    {p.score.toLocaleString()}
-                  </p>
-                </div>
-              ))}
-            </div>
+            {ranked.length > 0 ? (
+              <Leaderboard players={ranked} />
+            ) : (
+              <p className="text-sm text-dim mb-6">No one joined this session.</p>
+            )}
 
-            <div className="flex justify-center gap-3">
+            <div className="flex justify-center gap-3 mt-8">
               <Link
-                href={`/dashboard/games/${game.id}`}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border-subtle text-text-secondary text-sm font-medium hover:bg-elevated"
+                href={`/dashboard/games/${gameId}`}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-[2px] border border-raised text-dim text-sm font-medium hover:bg-raised"
               >
                 <BarChart3 className="w-4 h-4" />
                 View Analytics
               </Link>
               <Link
                 href="/dashboard"
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-neon-mint text-base-dark font-semibold text-sm"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-[2px] bg-correct text-on-dusk font-semibold text-sm"
               >
                 Back to Dashboard
               </Link>
@@ -391,6 +445,46 @@ export default function LiveGamePage() {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+function Leaderboard({ players }: { players: LivePlayer[] }) {
+  return (
+    <div className="space-y-2">
+      {players.map((p, i) => {
+        const accuracy =
+          p.totalAnswered > 0 ? Math.round((p.correctCount / p.totalAnswered) * 100) : 0;
+        return (
+          <div
+            key={p.id}
+            className={`flex items-center gap-3 p-3 rounded-[2px] ${
+              i === 0
+                ? "bg-beacon/15 border border-beacon/40"
+                : "bg-surface border border-raised"
+            }`}
+          >
+            <span className="w-7 text-center font-bold text-sm font-mono tabular-nums">
+              {i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1}
+            </span>
+            <div
+              className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-on-dusk shrink-0"
+              style={{ backgroundColor: p.avatarColor }}
+            >
+              {initials(p.displayName)}
+            </div>
+            <div className="flex-1 min-w-0 text-left">
+              <p className="text-sm font-medium truncate">{p.displayName}</p>
+              <p className="text-xs text-dim tabular-nums">
+                {accuracy}% · {p.correctCount}/{p.totalAnswered}
+              </p>
+            </div>
+            <span className="text-sm font-mono font-bold text-beacon tabular-nums">
+              {p.score.toLocaleString()}
+            </span>
+          </div>
+        );
+      })}
     </div>
   );
 }

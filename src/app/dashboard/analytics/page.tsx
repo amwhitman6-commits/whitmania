@@ -18,7 +18,7 @@ export default function AnalyticsPage() {
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold">Analytics</h1>
-        <p className="text-text-secondary text-sm mt-1">
+        <p className="text-muted text-sm mt-1">
           Class performance insights across all games.
         </p>
       </div>
@@ -30,49 +30,49 @@ export default function AnalyticsPage() {
             label: "Total Students",
             value: analytics.totalStudents,
             icon: Users,
-            color: "text-neon-blue",
-            bg: "bg-neon-blue/10",
+            color: "text-sky-deep",
+            bg: "bg-sky/12",
           },
           {
             label: "Avg Accuracy",
             value: `${analytics.avgAccuracy}%`,
             icon: Target,
-            color: "text-neon-mint",
-            bg: "bg-neon-mint/10",
+            color: "text-leaf-deep",
+            bg: "bg-leaf/12",
           },
           {
             label: "Avg Score",
             value: analytics.avgScore.toLocaleString(),
             icon: TrendingUp,
-            color: "text-neon-amber",
-            bg: "bg-neon-amber/10",
+            color: "text-ink",
+            bg: "bg-gold/18",
           },
           {
             label: "Games Played",
             value: DEMO_GAMES.reduce((s, g) => s + g.playCount, 0),
             icon: BarChart3,
-            color: "text-neon-purple",
-            bg: "bg-neon-purple/10",
+            color: "text-sky-deep",
+            bg: "bg-sky/12",
           },
         ].map(({ label, value, icon: Icon, color, bg }) => (
           <div
             key={label}
-            className="bg-surface border border-border-subtle rounded-xl p-5"
+            className="bg-card border border-rule rounded-[2px] p-5"
           >
-            <div className={`w-10 h-10 rounded-lg ${bg} flex items-center justify-center mb-3`}>
+            <div className={`w-10 h-10 rounded-[2px] ${bg} flex items-center justify-center mb-3`}>
               <Icon className={`w-5 h-5 ${color}`} />
             </div>
             <p className="text-2xl font-bold">{value}</p>
-            <p className="text-xs text-text-muted mt-0.5">{label}</p>
+            <p className="text-xs text-muted mt-0.5">{label}</p>
           </div>
         ))}
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Concept Accuracy Breakdown */}
-        <div className="bg-surface border border-border-subtle rounded-xl p-6">
+        <div className="bg-card border border-rule rounded-[2px] p-6">
           <h2 className="font-semibold mb-5 flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-neon-purple" />
+            <BookOpen className="w-4 h-4 text-sky-deep" />
             Concept Mastery
           </h2>
           <div className="space-y-4">
@@ -84,29 +84,22 @@ export default function AnalyticsPage() {
                     <span className="text-sm font-medium">{c.concept}</span>
                     <span
                       className="text-sm font-mono font-bold"
-                      style={{
-                        color:
-                          c.accuracy < 60
-                            ? "#fca5a5"
-                            : c.accuracy < 75
-                            ? "#fbbf24"
-                            : "#6ee7b7",
-                      }}
+                      style={{ color: "var(--ink)" }}
                     >
                       {c.accuracy}%
                     </span>
                   </div>
-                  <div className="h-3 bg-elevated rounded-full overflow-hidden">
+                  <div className="h-3 bg-fill rounded-[2px] overflow-hidden">
                     <div
-                      className="h-full rounded-full transition-all"
+                      className="h-full rounded-[2px] transition-all"
                       style={{
                         width: `${c.accuracy}%`,
                         backgroundColor:
                           c.accuracy < 60
-                            ? "#fca5a5"
+                            ? "var(--brick)"
                             : c.accuracy < 75
-                            ? "#fbbf24"
-                            : "#6ee7b7",
+                            ? "var(--gold)"
+                            : "var(--leaf)",
                       }}
                     />
                   </div>
@@ -116,9 +109,9 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Score Distribution */}
-        <div className="bg-surface border border-border-subtle rounded-xl p-6">
+        <div className="bg-card border border-rule rounded-[2px] p-6">
           <h2 className="font-semibold mb-5 flex items-center gap-2">
-            <BarChart3 className="w-4 h-4 text-neon-cyan" />
+            <BarChart3 className="w-4 h-4 text-sky-deep" />
             Score Distribution
           </h2>
           <div className="flex items-end gap-3 h-48">
@@ -129,16 +122,16 @@ export default function AnalyticsPage() {
               const height = maxCount > 0 ? (bucket.count / maxCount) * 100 : 0;
               return (
                 <div key={bucket.range} className="flex-1 flex flex-col items-center gap-2">
-                  <span className="text-xs font-mono text-text-secondary">
+                  <span className="text-xs font-mono text-muted">
                     {bucket.count}
                   </span>
                   <div className="w-full flex items-end" style={{ height: "140px" }}>
                     <div
-                      className="w-full rounded-t-lg bg-neon-cyan/30 border border-neon-cyan/20 transition-all"
+                      className="w-full rounded-t-[2px] bg-sky/12 border border-sky/40 transition-all"
                       style={{ height: `${Math.max(height, 4)}%` }}
                     />
                   </div>
-                  <span className="text-xs text-text-muted text-center leading-tight">
+                  <span className="text-xs text-muted text-center leading-tight">
                     {bucket.range.split("-").map((n) =>
                       parseInt(n) >= 1000 ? `${parseInt(n) / 1000}k` : n
                     ).join("-")}
@@ -150,38 +143,38 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Most Missed Questions */}
-        <div className="bg-surface border border-border-subtle rounded-xl p-6">
+        <div className="bg-card border border-rule rounded-[2px] p-6">
           <h2 className="font-semibold mb-5 flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-neon-red" />
+            <AlertTriangle className="w-4 h-4 text-brick-deep" />
             Most Missed Questions
           </h2>
           <div className="space-y-4">
             {analytics.mostMissedQuestions.map(({ question, missRate }, i) => (
               <div
                 key={question.id}
-                className="p-4 rounded-lg bg-elevated/50 border border-border-subtle"
+                className="p-4 rounded-[2px] bg-fill border border-rule"
               >
                 <div className="flex items-start gap-3">
-                  <span className="text-xs font-mono text-text-muted mt-0.5">
+                  <span className="text-xs font-mono text-muted mt-0.5">
                     #{i + 1}
                   </span>
                   <div className="flex-1">
                     <p className="text-sm mb-2">{question.questionText}</p>
                     <div className="flex items-center gap-3">
-                      <span className="text-xs text-neon-mint">
+                      <span className="text-xs text-leaf-deep">
                         ✓ {question.correctAnswer}
                       </span>
-                      <span className="text-xs text-text-muted">·</span>
-                      <span className="text-xs text-text-muted">
+                      <span className="text-xs text-muted">·</span>
+                      <span className="text-xs text-muted">
                         {question.conceptTag}
                       </span>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="text-lg font-bold text-neon-red font-mono">
+                    <span className="text-lg font-bold text-brick-deep font-mono">
                       {missRate}%
                     </span>
-                    <p className="text-xs text-text-muted">missed</p>
+                    <p className="text-xs text-muted">missed</p>
                   </div>
                 </div>
               </div>
@@ -190,9 +183,9 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Student Performance */}
-        <div className="bg-surface border border-border-subtle rounded-xl p-6">
+        <div className="bg-card border border-rule rounded-[2px] p-6">
           <h2 className="font-semibold mb-5 flex items-center gap-2">
-            <Users className="w-4 h-4 text-neon-blue" />
+            <Users className="w-4 h-4 text-sky-deep" />
             Student Performance
           </h2>
           <div className="space-y-3">
@@ -200,13 +193,13 @@ export default function AnalyticsPage() {
               (player, i) => (
                 <div
                   key={player.studentId}
-                  className="flex items-center gap-3 p-3 rounded-lg hover:bg-elevated/30 transition-colors"
+                  className="flex items-center gap-3 p-3 rounded-[2px] hover:bg-fill transition-colors"
                 >
-                  <span className="text-xs font-mono text-text-muted w-5">
+                  <span className="text-xs font-mono text-muted w-5">
                     {i + 1}
                   </span>
                   <div
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-base-dark shrink-0"
+                    className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-on-leaf shrink-0"
                     style={{ backgroundColor: player.avatarColor }}
                   >
                     {player.displayName
@@ -218,17 +211,17 @@ export default function AnalyticsPage() {
                     <p className="text-sm font-medium truncate">
                       {player.displayName}
                     </p>
-                    <div className="mt-1 h-1.5 bg-elevated rounded-full overflow-hidden">
+                    <div className="mt-1 h-1.5 bg-fill rounded-[2px] overflow-hidden">
                       <div
-                        className="h-full rounded-full"
+                        className="h-full rounded-[2px]"
                         style={{
                           width: `${player.accuracy}%`,
                           backgroundColor:
                             player.accuracy >= 80
-                              ? "#6ee7b7"
+                              ? "var(--leaf)"
                               : player.accuracy >= 60
-                              ? "#fbbf24"
-                              : "#fca5a5",
+                              ? "var(--gold)"
+                              : "var(--brick)",
                         }}
                       />
                     </div>
@@ -236,14 +229,7 @@ export default function AnalyticsPage() {
                   <div className="text-right shrink-0">
                     <span
                       className="text-sm font-mono font-bold"
-                      style={{
-                        color:
-                          player.accuracy >= 80
-                            ? "#6ee7b7"
-                            : player.accuracy >= 60
-                            ? "#fbbf24"
-                            : "#fca5a5",
-                      }}
+                      style={{ color: "var(--ink)" }}
                     >
                       {player.accuracy}%
                     </span>
