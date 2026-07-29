@@ -27,9 +27,17 @@ but nothing touches them. **Do not drop.** They are the foundation for
 
 The editor exposes points per question, but `submit_answer` hardcodes `base := 1000`. A teacher
 weighting questions sees zero effect. **Fix (recommended over dropping the column):** migration
-`0005_audit_fixes.sql` changes `submit_answer` to use `q.points` as the base, keeping the same
-speed (≤30%) and streak (≤50%) bonus proportions. Default stays 1000 so existing games behave
-identically.
+`0006_audit_fixes.sql` changes `submit_answer` to use `q.points` as the base, keeping the same
+speed (≤30%) and streak (≤50%) bonus proportions.
+
+> **Corrected while implementing (2026-07-29, `51fb807`).** This paragraph originally said
+> "default stays 1000 so existing games behave identically." That was wrong: `questions.points`
+> defaulted to **100** (`0001_initial_schema.sql:46`) while scoring used 1000, and the app wrote
+> `points: 100` explicitly in two places. Reading `q.points` as-is would have divided every
+> existing game's scores by ten. 0006 therefore also moves the default to 1000, backfills rows
+> still holding exactly 100 (the old default, which carried no intent because nothing ever read
+> it), leaves any other value alone as deliberate, and adds a `points > 0` sanity constraint.
+> `src/lib/db.ts` and the editor now create questions at 1000.
 
 ### F3. `sessions.auto_advance` written, never read — wire it
 
@@ -37,6 +45,12 @@ The flag Amanda specifically requested (so she can circulate the room) is insert
 then ignored; `advance_if_expired` advances unconditionally. Today the *behavior* is right but
 the *toggle* is fiction. **Fix:** `advance_if_expired` respects the flag; host view gets a small
 auto-advance toggle. (Pedagogy default stays ON.)
+
+> **Done 2026-07-29, `51fb807`** — `advance_if_expired` now returns
+> `auto_advance_off` instead of advancing, and `getAutoAdvance`/`setAutoAdvance` are in
+> `src/lib/live.ts`. The host-view Auto/Manual button is written but sits **uncommitted** in
+> `src/app/dashboard/games/[id]/live/page.tsx`, which a concurrent session was restyling at the
+> same time; it goes in with that session's commit.
 
 ### F4. Time-on-task data recorded, never queried — surface it
 
