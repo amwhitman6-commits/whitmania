@@ -397,7 +397,9 @@ export async function saveGeneratedGame(input: {
       concept_tag: q.conceptTag ?? null,
       difficulty: q.difficulty,
       time_limit: timeLimit,
-      points: 100,
+      // 1000 is a normal question. submit_answer scores from this value, so
+      // 2000 here really is worth double — see 0006_audit_fixes.sql (F2).
+      points: 1000,
       order: i,
     }))
   );

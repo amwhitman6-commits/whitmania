@@ -346,6 +346,36 @@ export function advanceIfExpired(
   return rpc("advance_if_expired", { p_session_id: sessionId });
 }
 
+/**
+ * Whether the game moves itself on when the timer runs out. Read and written
+ * straight on the sessions row rather than through an RPC: 0003's
+ * sessions_owner_all policy already limits both to the teacher who owns the
+ * game, and 0006 grants the column update.
+ *
+ * Only meaningful once 0006_audit_fixes.sql is applied — before that the flag
+ * is stored but ignored, and the game always advances itself.
+ */
+export async function getAutoAdvance(sessionId: string): Promise<boolean> {
+  const { data, error } = await getSupabase()
+    .from("sessions")
+    .select("auto_advance")
+    .eq("id", sessionId)
+    .single();
+  if (error) throw translateRpcError(error);
+  return data?.auto_advance ?? true;
+}
+
+export async function setAutoAdvance(
+  sessionId: string,
+  on: boolean
+): Promise<void> {
+  const { error } = await getSupabase()
+    .from("sessions")
+    .update({ auto_advance: on })
+    .eq("id", sessionId);
+  if (error) throw translateRpcError(error);
+}
+
 export function startSession(sessionId: string): Promise<LiveState> {
   return rpc<LiveState>("start_session", { p_session_id: sessionId });
 }
