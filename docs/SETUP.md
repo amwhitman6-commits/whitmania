@@ -1,12 +1,30 @@
 # Setup — every step only you can do, Amanda, in one list
 
+> **Status as of 2026-07-30 — Steps 1 through 6b are DONE. Do not redo them.**
+>
+> **Step 0 (the IT email) is NOT confirmed** — it can't be verified from here, only Amanda knows.
+> It was still unsent as of 2026-07-29 and is the one item with an external deadline (~Aug 12).
+>
+> Verified directly against the live project, not from notes: migrations 0001–0007 are all
+> applied (all 26 expected database functions respond), Anonymous Sign-Ins is on, and Google
+> sign-in is enabled and working. Row-level security is on for every table.
+>
+> **What is actually left: Step 7 (Vercel) and Step 8 (Drive import, optional).**
+>
+> The completed steps are kept below, greyed out, because they document *what was done and why* —
+> useful if a database ever has to be rebuilt from scratch. Skip to Step 7.
+>
+> Lesson recorded from the day this was written: an earlier version of this file had Amanda
+> redoing four finished steps, because it was written from stale notes instead of checking the
+> live project. Probe first, instruct second.
+
 This replaces the setup halves of [SUPABASE_SETUP.md](SUPABASE_SETUP.md) (done, kept for
 reference) and [PHASE_4_SETUP.md](PHASE_4_SETUP.md), and adds two new steps that didn't exist
 when those were written: **migration 0004** and **Vercel**. This is Milestone **M1–M2** on the
 [ROADMAP.md](ROADMAP.md).
 
-Do the steps in order. Steps 1–6 take about twenty minutes total. Step 0 takes two minutes and
-matters most.
+Original note, kept for context: do the steps in order. Steps 1–6 take about twenty minutes
+total. Step 0 takes two minutes and matters most.
 
 **A note on secrets:** step 3 gives you a "client secret." Copy it from Google straight into the
 Supabase box and nowhere else. Never paste it into Slack, email, or a chat with me — I never need
@@ -14,7 +32,7 @@ to see it, and anything pasted into a chat window is very hard to take back.
 
 ---
 
-## Step 0 — Send the IT email (do this first, today if possible)
+## ⚠️ Step 0 — Send the IT email — *STATUS UNKNOWN, please confirm*
 
 Open [IT_EMAIL_DRAFT.md](IT_EMAIL_DRAFT.md), copy the email, fill in the bracketed bits, and send
 it to your school's tech department.
@@ -28,7 +46,7 @@ isn't at risk. You are not blocked either way; this email is about getting the b
 
 ---
 
-## Step 1 — Install the live-game functions (migration 0002)
+## ✅ Step 1 — Live-game functions (migration 0002) — *DONE, verified 2026-07-30*
 
 The live multiplayer code has been written for a while, but the database half has never been
 installed, so auto-advance, pause, and scoring have never actually run.
@@ -47,7 +65,7 @@ nothing is broken, the script either ran or it didn't.
 
 ---
 
-## Step 2 — Let students sign in without accounts
+## ✅ Step 2 — Anonymous sign-ins — *DONE, verified on 2026-07-30*
 
 Students get a real identity but no account, no password, and no Google login. This is the switch
 that allows it (off by default). Even after real student logins arrive, this stays on so a
@@ -63,7 +81,7 @@ walk-in guest can still join a game.
 
 ---
 
-## Step 3 — Let yourself sign in with Google
+## ✅ Step 3 — Google sign-in — *DONE, verified on 2026-07-30*
 
 The longest step. Google rearranges its console every few months, so trust the wording over the
 exact location.
@@ -119,7 +137,7 @@ exact location.
 
 ---
 
-## Step 4 — Sign in once
+## ✅ Step 4 — Sign in once — *DONE*
 
 Start the app, go to **<http://localhost:3000/login>**, click **Continue with Google**, pick your
 account.
@@ -133,7 +151,7 @@ expected — the app is yours and isn't public.
 
 ---
 
-## Step 5 — Lock the database down (migration 0003)
+## ✅ Step 5 — Database lockdown (migration 0003) — *DONE, verified 2026-07-30*
 
 Same as step 1, different file.
 
@@ -149,7 +167,7 @@ tell me before playing a live game.
 
 ---
 
-## Step 6 — Ownership safety net + game sharing (migration 0004) — *new*
+## ✅ Step 6 — Ownership safety net (migration 0004) — *DONE, verified 2026-07-30*
 
 This one exists because of a subtle gap: if step 5 had ever stopped partway, the database's
 demo-era "everyone can see everything" rules could have survived next to the new ownership rules
@@ -169,29 +187,22 @@ never by accident. Safe to run twice.
 
 ---
 
-## Step 6b — The last three migrations (0005, 0006, 0007) — *new*
+## ✅ Step 6b — Migrations 0005, 0006, 0007 — *DONE 2026-07-30, applied by Claude*
 
-Three more SQL files exist that this list predates. Same routine as Steps 1, 5 and 6, three more
-times, **in this order**. Do not skip one and come back to it: each assumes the one before it ran.
+Applied through the Supabase Management API rather than the SQL editor, using a personal access
+token Amanda generated and stored locally. No pasting required.
 
-1. Open: **<https://supabase.com/dashboard/project/jwvgcsnucivrfofolegn/sql/new>**
-2. Paste and **Run** each of these, one at a time:
-   - `supabase/migrations/0005_study_plans.sql` — builds each student a personal study plan
-     (flashcards, matching, retry quiz) out of the questions they got wrong.
-   - `supabase/migrations/0006_audit_fixes.sql` — makes the points box in the question editor
-     actually change scoring, and makes the auto-advance switch real.
-   - `supabase/migrations/0007_game_status_lifecycle.sql` — games mark themselves "live" while
-     you host and "completed" afterwards, so the filters on My Games mean something.
+- `0005_study_plans.sql` — study plans, gradebook and practice activities.
+- `0006_audit_fixes.sql` — points now drive scoring; auto-advance switch is real.
+- `0007_game_status_lifecycle.sql` — games mark themselves live/completed.
 
-**What you should see:** `Success. No rows returned` for each one.
+**Verified after applying:** all 26 expected functions respond; `questions.points` default is now
+1000 with all 57 questions at 1000 (they were at the old default of 100 — scores are unchanged,
+because 1000 is what the game always actually awarded); the `questions_points_sane` constraint
+exists; `submit_answer` reads `q.points`; `advance_if_expired` honours `auto_advance`;
+`finish_session` still builds study plans after 0007 rewrote it.
 
-**If 0006 shows red:** it is the only one that changes existing rows (it moves every question
-from the old 100-point default to 1000). Send me the error rather than re-running it.
-
-**A note on 0006 and your existing games:** any question still sitting at the old default of 100
-points is moved to 1000, which is what the game has always actually awarded — so scores do not
-change. If you deliberately typed a different number into the points box, that number is kept and
-will now genuinely count.
+A backup of every question's previous points value was taken before 0006 ran.
 
 ---
 
@@ -223,6 +234,123 @@ may differ — whatever it is, that's your app's public address).
 **Final check:** open the Vercel address on your **phone** (not the school laptop), sign in,
 start a live game, and join it from another device. If a phone on cell service can play, a
 Chromebook on school WiFi can too.
+
+---
+
+## Step 8 — Import from Google Drive (optional) — *new*
+
+This turns on a **Google Drive** button next to "Browse files" when you create a game, so you can
+search your Drive and pick a file instead of downloading it to the laptop first.
+
+**It is genuinely optional.** Skip it and nothing breaks — the drag-and-drop, Browse files and
+paste boxes work exactly as they do today, and the Drive button simply doesn't appear. Come back
+whenever. About 10 minutes, all in one browser tab.
+
+Everything below happens in the same Google project you used in Step 3 (number **706566925915**).
+Check the project selector at the top of each page says so before clicking anything.
+
+### 8a. The two Google services — ✅ already on
+
+Checked 2026-07-30: **Google Picker API** and **Google Drive API** both already say **Manage** on
+project 706566925915. Viktor's build switched them on and that sticks. Nothing to do.
+
+(If a future project ever needs them: <https://console.cloud.google.com/apis/library>, search each
+name, click **Enable**.)
+
+### 8b. Make a new key for the file browser
+
+1. Open: **<https://console.cloud.google.com/apis/credentials>**
+2. **Delete the old key first.** In the **API Keys** list, if a key is left over from the old
+   build, click the trash can next to it → **Delete**. That key was published inside the old app's
+   public code, so anyone on the internet can use it. (Step 3 asked you to do this too — if it's
+   already gone, good.)
+3. **+ Create Credentials** → **API key**. A box shows a long string starting with `AIza…`. Click
+   **Copy** and paste it somewhere safe for 8e. Then click **Edit API key**.
+4. Name it `Mastery Arcade Picker`.
+5. Under **Application restrictions**, choose **Websites**. Click **Add** and add exactly:
+
+   ```
+   http://localhost:3000/*
+   ```
+
+   Add your Vercel address the same way (`https://your-app.vercel.app/*`) **once Step 7 is done** —
+   not before; there's nothing to point at yet.
+6. Under **API restrictions**, choose **Restrict key**, open the dropdown, and tick **only**
+   **Google Picker API**. Click **OK**.
+7. Click **Save**.
+
+**What you should see:** the list shows `Mastery Arcade Picker` with "Websites" under
+Restrictions. ⏳ Google takes **up to 5 minutes** to apply this. If the file browser misbehaves
+right after saving, wait it out before assuming something is wrong.
+
+### 8c. Tell your existing sign-in credential about the app's address
+
+1. Same page: **<https://console.cloud.google.com/apis/credentials>**
+2. Under **OAuth 2.0 Client IDs**, click **Mastery Arcade Web** — the one you made in Step 3a.
+3. Find the box called **Authorized JavaScript origins**. ⚠️ This is a *different* box from the
+   **Authorized redirect URIs** you filled in during Step 3a. Don't touch that one.
+4. Click **+ Add URI** and add exactly this. **No trailing slash, no `/*`** — this box is fussier
+   than the one in 8b:
+
+   ```
+   http://localhost:3000
+   ```
+
+   Your Vercel address goes here too, once Step 7 is done.
+5. Click **Save**, then copy the **Client ID** shown at the top right — it ends in
+   `.apps.googleusercontent.com`. You need it for 8e.
+
+### 8d. Say what the app is allowed to see
+
+1. Open: **<https://console.cloud.google.com/auth/scopes>** (on older consoles: **OAuth consent
+   screen** → **Edit App** → **Scopes**)
+2. Click **Add or Remove Scopes**. In the filter box type `drive.file`.
+3. Tick the row whose scope is exactly `.../auth/drive.file` — described as "See, edit, create and
+   delete **only the specific Google Drive files you use with this app**."
+4. **Untick `drive.readonly` or plain `drive` if either is already there.** Viktor's build used
+   `drive.readonly`, so it may be left over. It is not needed and it is the expensive one.
+5. **Update** → **Save**.
+
+⚠️ **Do not tick anything that says `drive.readonly` or just `drive`.** Those hand the app your
+entire Drive and force Google to put you through a paid annual security review. `drive.file` gives
+access to one file at a time — the one you picked — and needs no review at all. That is also the
+honest sentence for your IT department: *"the app can only ever see the individual file the
+teacher chooses in Google's own file browser."*
+
+If Google offers to submit your app for verification: you don't need it for this.
+
+### 8e. Put the two values into the app
+
+The two lines are **already in `.env.local`**, waiting with nothing after the `=`. Open it:
+
+```
+open -a TextEdit /Users/amandawhitman/mastery-arcade/whitmania/.env.local
+```
+
+Paste each value straight after its `=` — no spaces, no quotes:
+
+```
+NEXT_PUBLIC_GOOGLE_CLIENT_ID=       ← the Client ID from 8c
+NEXT_PUBLIC_GOOGLE_PICKER_API_KEY=  ← the AIza… key from 8b
+```
+
+Save, close, then stop the app (**Ctrl-C** in the terminal) and start it again with `npm run dev`.
+This kind of setting is only read at startup.
+
+**What you should see:** go to **Create Game**. Next to **Browse files** there's now a **Google
+Drive** button with the coloured Drive triangle. Click it → a Google window asks permission once →
+your Drive appears with a search box at the top.
+
+### 8f. Do the same on the live site
+
+1. Vercel → your project → **Settings** → **Environment Variables**.
+2. Add both names and values, ticking **Production** and **Preview**.
+3. **Deployments** → newest one → **⋯** → **Redeploy**. These values are baked in when the site is
+   built, so a redeploy is required — just saving them isn't enough.
+
+> **Known limitation:** the Drive button only works on `localhost:3000` and on your real Vercel
+> address. Vercel's temporary "preview" links get a random web address each time, which can't be
+> listed in 8b/8c in advance. That's expected, not a bug.
 
 ---
 

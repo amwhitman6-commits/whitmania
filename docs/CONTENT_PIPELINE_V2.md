@@ -37,23 +37,32 @@ combine" as one of its actions.
 
 Effort: **0.5–1 day.** No dependencies. Do it in M3 as a visible morale win.
 
-## 2. Google Drive picker — M4 (port of lost PR #2)
+## 2. Google Drive picker — ✅ shipped (pulled forward from M4)
 
 Amanda's longest-standing upload request: browse Drive instead of downloading files to the
 desktop first. Version B shipped this (unmerged PR #2, behavior recovered from the bundle):
 Google Picker API + popup OAuth (no redirect URIs), Docs/Slides/Sheets auto-converted on
 download, alongside the existing drag-drop/browse/paste paths.
 
-Port notes:
-- Needs a **new, restricted API key** (the old one shipped in Version B's public JS — treat as
-  burned; [SETUP.md](SETUP.md)'s Google console step already tells Amanda to delete it) plus
-  Picker API + Drive API enabled on project 706566925915, and the app's origins authorized.
-  These are Amanda-manual steps → written click-by-click when M4 starts, appended to SETUP.md.
-- Scope: `drive.file` / picker-mediated read of the chosen file only — keeps the IT/privacy story
-  clean ("no Drive access beyond files you pick").
-- The picker's chosen file feeds the **existing** parser pipeline untouched.
-
-Effort: ~1 day code + Amanda console steps.
+As built:
+- `src/lib/google-drive.ts` (token + picker + download), `src/components/drive-import-button.tsx`,
+  ambient types in `src/types/google-api.d.ts`. Wired into the wizard's drop zone beside "Browse
+  files". No new npm dependency; `src/lib/file-parsers.ts` is untouched.
+- Scope is `drive.file` — picker-mediated access to the chosen file only. The salvage bundle used
+  `drive.readonly`, which is a *restricted* scope requiring a paid annual CASA assessment; that
+  was **not** ported. IT story stays "no Drive access beyond the file you pick."
+- Login is unchanged. Consent happens at picker time via a Google Identity Services popup token,
+  held in memory only, so no `provider_token` plumbing or refresh-token store was needed.
+- Google-native files are exported before parsing: Docs → `text/plain`, Slides → `.pptx` (keeps
+  speaker notes, which the plain-text export drops), Sheets → `text/csv` (first tab only, with a
+  warning). Everything else downloads its real bytes. The picker's file then feeds the **existing**
+  parser pipeline untouched, as planned.
+- Amanda's console steps are [SETUP.md](SETUP.md) Step 8. Requires a new restricted API key (the
+  old one shipped in Version B's public JS — burned) plus Picker + Drive APIs enabled on project
+  706566925915 and the app's JavaScript origins authorized. Until those exist the button does not
+  render at all.
+- Known limitation: Vercel preview deployments get random hostnames that can't be pre-authorized,
+  so Drive import works on localhost and production only.
 
 ## 3. Regenerate from stored sources — stretch (M3 if time, else backlog)
 

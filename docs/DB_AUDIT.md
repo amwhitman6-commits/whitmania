@@ -146,6 +146,24 @@ today; feature claims return as features land (M6 study modes, M9 sound).
   `multiple_choice`/`short_answer`. Leave the constraint; M6 study modes will use `fill_blank`.
 - `players.avatar_color` is granted student-UPDATE but has no UI — fine; cosmetic.
 
+## Applied to the live database — 2026-07-30
+
+Migrations 0005, 0006 and 0007 were applied through the Supabase Management API (not the SQL
+editor) and each was verified afterwards by querying `pg_proc` and the affected rows directly.
+
+- **F2 confirmed live:** `submit_answer` reads `q.points`; `questions.points` default is 1000;
+  all 57 existing questions moved from the old default of 100 to 1000, so no score changed;
+  the `questions_points_sane` constraint exists.
+- **F3 confirmed live:** `advance_if_expired` honours `auto_advance`.
+- **F7 confirmed live:** `start_session` sets a game live, `finish_session` sets it completed,
+  and 0007 did not clobber 0005's study-plan building inside `finish_session`.
+- Row-level security is still enabled on every public table; row counts unchanged
+  (7 games, 57 questions, 9 sessions, 21 answers, 5 players).
+
+**Not yet verified end to end:** a real live game has not been played since. The remaining
+check from the Verification section below — a 2000-point question scoring roughly double —
+needs an actual session with a student device.
+
 ## Deliverables for the M3 session
 
 1. `supabase/migrations/0005_audit_fixes.sql` — F2 (points-aware scoring) + F3
