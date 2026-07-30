@@ -48,9 +48,8 @@ auto-advance toggle. (Pedagogy default stays ON.)
 
 > **Done 2026-07-29, `51fb807`** — `advance_if_expired` now returns
 > `auto_advance_off` instead of advancing, and `getAutoAdvance`/`setAutoAdvance` are in
-> `src/lib/live.ts`. The host-view Auto/Manual button is written but sits **uncommitted** in
-> `src/app/dashboard/games/[id]/live/page.tsx`, which a concurrent session was restyling at the
-> same time; it goes in with that session's commit.
+> `src/lib/live.ts`. The host-view Auto/Manual button is in
+> `src/app/dashboard/games/[id]/live/page.tsx` (committed in `eeb31bd`).
 
 ### F4. Time-on-task data recorded, never queried — surface it
 
@@ -59,12 +58,20 @@ and never selected again. This is exactly the raw material the gradebook (M7) ne
 spent." **Fix in M3:** include time data in the rebuilt analytics page; the gradebook rollup
 reuses it in M7.
 
+
+> **Done 2026-07-29, `145979c`.** Average seconds per answer and total student minutes
+> now appear on the Analytics page, computed from `answers.time_ms`.
+
 ### F5. `conceptsToReteach` hardcoded to `[]` — compute it
 
 `src/lib/db.ts:457` returns an empty array with a "lands with Phase 3" comment, so the dashboard
 card permanently says "No data yet" — while `getGameAnalytics`, one function below, already
 computes per-concept accuracy. **Fix:** aggregate the same computation across the teacher's
 recent sessions; list concepts under ~70% accuracy.
+
+
+> **Done 2026-07-29, `145979c`.** `getDashboardStats` aggregates concept accuracy across the
+> teacher's questions; anything under `RETEACH_THRESHOLD` (70%) is surfaced.
 
 ### F6. `/dashboard/analytics` is 100% demo data — rebuild on real queries
 
@@ -74,6 +81,11 @@ time, and the first real time-on-task view (F4). Distinct-player counting fixes 
 "total students" stat (currently counts player rows, so one class playing 3 games reads as 3×
 the students).
 
+
+> **Done 2026-07-29, `145979c`.** Rebuilt on `getTeacherAnalytics()`, with honest loading,
+> error and never-played states. The inflated student count is fixed: people are counted by
+> `players.user_id`, not by player rows. The documented grep now returns nothing.
+
 ### F7. `games.status` can never change — wire transitions and add delete
 
 `updateGame` is exported dead code; nothing ever sets `live`/`completed`/`archived`, so the games
@@ -82,6 +94,12 @@ all**. **Fix:** set `status` transitions from session lifecycle (`live` while ho
 `completed` after `finish_session`); add a delete action implemented as **soft-delete**
 (`status='archived'`, hidden by default) — safer for a teacher one misclick from losing a unit's
 questions.
+
+
+> **Done 2026-07-29, `eeb31bd`.** Status transitions live in migration **0007**
+> (`start_session` → `live`, `finish_session` → `completed`, archived always stays archived).
+> Delete is `archiveGame()`, a soft delete; `restoreGame()` undoes it. The ⋯ menu and an
+> Archived filter are on the games list.
 
 ### F8. Write-only tables: `concepts` and `source_documents`
 
@@ -103,12 +121,22 @@ specced in [CONTENT_PIPELINE_V2.md](CONTENT_PIPELINE_V2.md); keep the table.
 - The games-list `MoreHorizontal` (⋯) button is a no-op: give it a menu (edit / share / archive)
   as part of F7.
 
+
+> **Mostly done 2026-07-29, `eeb31bd`.** Dead `db.ts` exports deleted, Settings button now
+> routes to a stub page, ⋯ menu wired. `calculateScore` in `src/lib/utils.ts` is also dead
+> (the server scores now) and still present. **Still open:** `scripts/seed-demo.mjs`, and the
+> decorative `GripVertical` drag handles.
+
 ### F10. Honesty pass on marketing and UI copy
 
 The landing page advertises **7 study modes** (5 were ever built, none exist in this rebuild yet)
 and **powerups** (never functional in any build). The student results screen already honestly
 says study plans are "coming next" — good. **Fix:** landing copy describes only what's real
 today; feature claims return as features land (M6 study modes, M9 sound).
+
+
+> **Done 2026-07-29, `eeb31bd`.** Landing page no longer claims 7 study modes (3 exist),
+> powerups (never built), or async gameplay (M6).
 
 ### F11. Minor schema truths to record (no action)
 

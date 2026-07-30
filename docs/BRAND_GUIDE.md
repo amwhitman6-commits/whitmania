@@ -222,6 +222,29 @@ board is unmistakably multi-color, so the rule changes shape rather than disappe
 
 If a color is on screen and you can't name its job from this table, it is wrong.
 
+### Amendment (2026-07-29): answer options and concept tags
+
+Two jobs turned out to need the softer hues in places the table above reads as forbidden. Both are
+category coding, which the table already permits — writing them down so the rule stays honest
+rather than quietly broken:
+
+- **Answer options** get four dedicated paints, `--option-a` … `--option-d`: blue, pink, yellow,
+  mint. A tile is a button, so this is a genuine exception to "never a button" — but it is
+  *position* coding, the same job as a category chip, and the four are their own tokens rather
+  than reuses of blossom and teal. **No green and no coral among them**, so a tile's own paint can
+  never be mistaken for the correct/missed reveal landing on top of it.
+
+  Their greyscale luminances are spread deliberately — **0.30 / 0.47 / 0.60 / 0.72** — so the four
+  stay distinguishable without hue at all. The first pass had blue and teal at 0.407 and 0.405,
+  which is the same tile to a colorblind student. The A/B/C/D letter is still the real signal
+  (rule 1); this just stops the color being actively unhelpful.
+
+  Same four paints, same order, on the projector and on the student's device. A student looking up
+  at the board and down at their phone has to see one game, not two.
+
+- **Concept tags** are painted by a hash of the tag name (`conceptPaint()` in `src/lib/utils.ts`),
+  so a concept keeps its paint everywhere it appears. Category coding, exactly as permitted.
+
 ---
 
 ## 6. Type
@@ -300,9 +323,24 @@ nothing to do with what they know. The question screen stays plain, dark, and en
 (gouache/crayon grain); big eyes; no gradients; no drop shadows. Characters read at 32px as a
 silhouette. Format: SVG, hand-drawn paths — not traced geometry.
 
+**Patterned grounds** (§2.4) ship as `PatternGround` in
+[`src/components/ui/patterns.tsx`](../src/components/ui/patterns.tsx): dots, squiggle, ticking
+stripe, stars, coil. Three rules, enforced by the component's own docstring — **one pattern per
+screen**, **quiet moments only**, and **always low-contrast**, painted in `currentColor` so a
+single component tints correctly on both grounds. In use: the coil on sign-in, stars on the
+student join screen.
+
 ---
 
 ## 9. Mascot
+
+> ## ✅ Locked 2026-07-29: **the turtle.**
+>
+> Amanda picked it. Steady, unhurried, gets there. Implemented as
+> [`src/components/ui/turtle.tsx`](../src/components/ui/turtle.tsx) with five moods (idle,
+> waiting, correct, missed, celebrating) and as a 16px-safe silhouette in
+> [`src/components/ui/wordmark.tsx`](../src/components/ui/wordmark.tsx) for the header and
+> favicon. The three candidates it beat stay in the HTML file below as a record.
 
 **Decision locked: yes, one recurring character.** The board makes this obvious — it is more than
 half animals, and they all have faces.
@@ -317,9 +355,8 @@ Four candidates, drawn from animals Amanda pinned more than once. **Open
 | **Cow** | Deadpan, patient, mildly unimpressed | Funniest of the four; the deadpan is genuinely disarming when you get something wrong | Harder to draw small; spots fight with patterned grounds |
 | **Alligator** | Bold, toothy, up for it | Best "game show" energy; the fold-into-a-shape trick is a real visual signature | Teeth read as threatening at small sizes to younger students |
 
-**Recommendation: the turtle.** It is the only one whose personality is also the product's
-argument. Amanda picks; the choice gets written back into this section and the loser sketches stay
-in the HTML file as a record.
+**Recommendation: the turtle** — chosen, see above. It is the only one whose personality is also
+the product's argument.
 
 **Where the mascot appears:** empty states, the lobby, loading beats, the results screen, the
 favicon, and one small mark in the header. **Not** on the question screen. It reacts — it does not
@@ -384,35 +421,58 @@ From the two lettering pins: *"You are doing your best."* *"Be weird! Who cares!
 
 ## 13. M9 application checklist
 
-For the Part 3 code session. Per [ROADMAP.md](ROADMAP.md) this runs after deploy (M2).
+Status as of 2026-07-29.
 
-- [ ] Amanda picks the mascot (§9); write the choice back into this file.
-- [ ] Replace the token blocks in `src/app/globals.css` with §3 — all three (`:root`,
-      `[data-theme="dark"]`, and the `prefers-color-scheme` block, which must stay in sync).
-- [ ] Delete `--leaf-deep` / `--sky-deep` / `--brick-deep` and their `-hover` variants; rename
-      `leaf`→`grass`, `sky`→`cobalt`, `brick`→`tomato` across `src/`.
-- [ ] `--radius` scale 2px → 14px / 8px (§7).
-- [ ] Display font: self-host one weight in `public/fonts/`, update `--font-display` (§6).
-- [ ] **Fix the known violation:** `AVATAR_COLORS` in `src/lib/utils.ts:75` — 12 hardcoded hexes
-      rendered as inline styles, against the system's own no-hardcoded-hex rule. Becomes a
-      tokenized palette drawn from §3 (chartreuse, marigold, tomato, cobalt, blossom, teal, grass
-      + tints), each paired with a checked foreground.
-- [ ] Paper/canvas texture tile (§7).
-- [ ] Draw the mascot set: idle, correct, missed, celebrating, empty-state (§8).
-- [ ] Wordmark + real favicon; replace the default Next.js one (§12).
-- [ ] Illustrated empty states across dashboard, library, analytics — honest copy (§11).
-- [ ] Landing page rewritten to §11 voice (already getting an honesty pass in M3 —
+- [x] Amanda picks the mascot (§9) — **the turtle**.
+- [x] Replace the token blocks in `src/app/globals.css` with §3 — all three (`:root`,
+      `[data-theme="dark"]`, and the `prefers-color-scheme` block, which stay in sync).
+- [x] Delete `--leaf-deep` / `--sky-deep` / `--brick-deep`; rename `leaf`→`grass`, `sky`→`cobalt`,
+      `brick`→`tomato`, `gold`→`marigold` across `src/` (~270 call sites).
+- [x] `--radius` scale 2px → 14px / 12px / 8px (§7); 190 hardcoded `rounded-[2px]` converted.
+- [x] **Fix the known violation:** `AVATAR_COLORS` in `src/lib/utils.ts` — 12 hardcoded hexes
+      rendered as inline styles. Now `var(--avatar-0…7)` token references, drawn from §3, each
+      checked to carry a white label at AA in both themes. `avatarTint()` replaces the
+      `color + "20"` hex-alpha concatenation, which `var()` would have silently broken.
+- [x] Paper/canvas texture (§7) — inline SVG turbulence at 3.5%, no image file, dropped under
+      `prefers-contrast: more`.
+- [x] Mascot component with five moods (§8); wordmark + turtle mark (§12).
+- [x] Real favicon — `src/app/icon.svg`, turtle on chartreuse. Default Next.js `favicon.ico`
+      deleted.
+- [x] Headings moved to the display voice — 43 of them; the spaced-caps label headings correctly
+      stay on the sans stack.
+- [x] `data-ground="dusk"` re-points the Daylight tokens inside a projected root, so shared
+      components land correctly on both grounds without a second copy.
+- [ ] **Display font on Chromebooks (§6).** Currently the system-rounded stack: genuinely rounded
+      on macOS/iPadOS, plain system sans on a Chromebook — which is where the students are.
+      Needs one licensed weight self-hosted in `public/fonts/`. **Blocked on picking a font.**
+- [x] Turtle holds every brand position — landing nav and footer, sign-in, student join, the
+      dashboard sidebar (the mark you land on after Google sign-in), the student game header, the
+      favicon. The three remaining `Gamepad2` icons are action glyphs on buttons, not brand marks.
+- [x] Colourful answer options (§5 amendment) — four position paints, contrast- and
+      greyscale-checked, identical on projector and student device. The student "picked" state no
+      longer turns green: that read as *right* before the reveal, when it only means *locked in*.
+- [x] Patterned grounds (§8) on sign-in and join; concept tags painted by name; dashboard stat
+      tiles and landing tiles widened to four distinct hues.
+- [ ] Illustrated empty states across dashboard, library, analytics (§11). `EmptyState` carries
+      the turtle, and the library empty state uses it — but most screens still hand-roll their own.
+- [ ] Landing page copy rewritten to §11 voice (paired with the M3 honesty pass —
       [DB_AUDIT.md](DB_AUDIT.md) F10).
-- [ ] **shadcn/ui decision:** 7 of 10 installed components are unused while pages hand-roll
-      Tailwind. Adopt them during the reskin or remove them. No half-state.
+- [ ] **shadcn/ui decision:** 7 of 10 installed components still unused while pages hand-roll
+      Tailwind. Adopt or remove. No half-state.
 
-### Verification for that session
+### Verification
 
-- `grep -rn "#[0-9a-fA-F]\{6\}" src/ --include="*.tsx"` comes back clean; the only hexes in the
-  repo live in `globals.css`.
-- Every screen renders in both themes.
-- Every text pair in §4 re-measured after the tokens land.
-- Greyscale pass: correct/missed still distinguishable **by letter, word, and border** with hue
-  removed (§4).
-- Dusk screens readable from the back of a classroom; font sizes unchanged or larger.
-- Amanda looks at the dashboard and the live screen and says it matches the board.
+- [x] `grep -rn "#[0-9a-fA-F]\{6\}" src/` returns only the Google sign-in mark in
+      `src/app/login/page.tsx`, whose colours are fixed by Google's brand terms and are the one
+      sanctioned exception, noted in `globals.css` and at the call site.
+- [x] Every text pair in §4 measured before shipping; all AA or better in both themes.
+- [x] `tsc` and `eslint` add no new errors. (Two pre-existing `TS2531`s in `src/lib/live.ts:359`
+      and `:372` are present on `HEAD` and untouched by this pass.)
+- [x] Landing, `/join` (Dusk), `/login` and the empty state verified rendering in light and dark.
+- [ ] **Teacher dashboard screens not visually verified** — `/dashboard` redirects to sign-in, and
+      Google OAuth isn't enabled on this Supabase project yet ([SETUP.md](SETUP.md)). They are
+      reskinned through the same tokens, so they should be right, but nobody has looked at them.
+- [ ] Live game screens not verified — needs migration 0002 applied.
+- [ ] Greyscale pass on a real reveal screen.
+- [ ] Dusk screens read from the back of a classroom (M10 rehearsal).
+- [ ] Amanda looks at the dashboard and the live screen and says it matches the board.

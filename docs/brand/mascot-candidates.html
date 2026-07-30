@@ -13,6 +13,7 @@
     --ground:#1C2C18; --surface:#26381F; --raised:#32492A;
     --chalk:#F4EFE0; --dim:#9DAE8C; --beacon:#F5C451;
     --correct:#8FCB5E; --missed:#EE8A6E;
+    --option-a:#5E9BCF; --option-b:#F5C451; --option-c:#F0A0B6; --option-d:#B4E7DA;
     --radius:14px; --radius-sm:8px;
   }
   *{box-sizing:border-box}
@@ -66,6 +67,25 @@
   .tile.no{border-color:var(--missed);border-width:2px;color:var(--missed)}
   .tile .state{margin-left:auto;font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
   .grey{filter:grayscale(1)}
+
+  /* answer options */
+  .opts{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .opt{display:flex;align-items:center;gap:.7rem;padding:1rem 1.1rem;border-radius:var(--radius-sm);
+       border:2px solid transparent;font-weight:600;font-size:1rem;color:var(--ground)}
+  .opt .k{font-family:ui-monospace,Menlo,monospace;font-weight:800;border:2px solid currentColor;
+          border-radius:6px;width:1.7em;height:1.7em;display:grid;place-items:center;font-size:.85rem;flex:none}
+  .opt.a{background:var(--option-a);border-color:var(--option-a)}
+  .opt.b{background:var(--option-b);border-color:var(--option-b)}
+  .opt.c{background:var(--option-c);border-color:var(--option-c)}
+  .opt.d{background:var(--option-d);border-color:var(--option-d)}
+  
+  
+  
+  
+  .opt.flat{background:var(--surface);border-color:color-mix(in oklab,var(--dim) 30%,transparent);color:var(--dim)}
+  .opt.won{background:var(--correct);border:4px solid var(--correct);color:var(--ground)}
+  .opt .state{margin-left:auto;font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+  .cap{color:var(--dim);font-size:.78rem;margin:.7rem 0 0;text-align:center}
   .note{background:var(--fill);border:2px solid var(--rule);border-radius:var(--radius);
         padding:1rem 1.15rem;font-size:.88rem;margin-top:1rem}
   .note b{color:var(--ink)}
@@ -315,6 +335,32 @@
       </div>
     </div>
 
+  </div>
+
+  <h2>Answer options — one paint per position</h2>
+  <p style="color:var(--muted);max-width:62ch;margin:-.25rem 0 1.25rem;font-size:.92rem">
+    A is blue on the projector and blue in thirty hands. No green and no coral among the four, so a
+    tile's own paint can never be mistaken for the reveal that lands on top of it. Their greyscale
+    lightnesses are spread on purpose (0.30 / 0.47 / 0.60 / 0.72) so the tiles stay tellable apart
+    without colour at all.
+  </p>
+  <div class="dusk">
+    <p class="q">Which layer of the atmosphere contains the ozone layer?</p>
+    <div class="tiles opts">
+      <div class="opt a"><span class="k">A</span> Troposphere</div>
+      <div class="opt b"><span class="k">B</span> Stratosphere</div>
+      <div class="opt c"><span class="k">C</span> Mesosphere</div>
+      <div class="opt d"><span class="k">D</span> Thermosphere</div>
+    </div>
+    <p class="cap">While the timer runs</p>
+
+    <div class="tiles opts" style="margin-top:1.5rem">
+      <div class="opt flat"><span class="k">A</span> Troposphere</div>
+      <div class="opt won"><span class="k">B</span> Stratosphere <span class="state">Correct</span></div>
+      <div class="opt flat"><span class="k">C</span> Mesosphere</div>
+      <div class="opt flat"><span class="k">D</span> Thermosphere</div>
+    </div>
+    <p class="cap">On the reveal — the answer reads through weight and the word, not only hue</p>
   </div>
 
   <h2>The greyscale problem — why letters and words stay</h2>

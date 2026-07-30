@@ -169,9 +169,35 @@ never by accident. Safe to run twice.
 
 ---
 
+## Step 6b — The last three migrations (0005, 0006, 0007) — *new*
+
+Three more SQL files exist that this list predates. Same routine as Steps 1, 5 and 6, three more
+times, **in this order**. Do not skip one and come back to it: each assumes the one before it ran.
+
+1. Open: **<https://supabase.com/dashboard/project/jwvgcsnucivrfofolegn/sql/new>**
+2. Paste and **Run** each of these, one at a time:
+   - `supabase/migrations/0005_study_plans.sql` — builds each student a personal study plan
+     (flashcards, matching, retry quiz) out of the questions they got wrong.
+   - `supabase/migrations/0006_audit_fixes.sql` — makes the points box in the question editor
+     actually change scoring, and makes the auto-advance switch real.
+   - `supabase/migrations/0007_game_status_lifecycle.sql` — games mark themselves "live" while
+     you host and "completed" afterwards, so the filters on My Games mean something.
+
+**What you should see:** `Success. No rows returned` for each one.
+
+**If 0006 shows red:** it is the only one that changes existing rows (it moves every question
+from the old 100-point default to 1000). Send me the error rather than re-running it.
+
+**A note on 0006 and your existing games:** any question still sitting at the old default of 100
+points is moved to 1000, which is what the game has always actually awarded — so scores do not
+change. If you deliberately typed a different number into the points box, that number is kept and
+will now genuinely count.
+
+---
+
 ## Step 7 — Put the app on the real internet (Vercel)
 
-Do this after steps 1–6, and after I've confirmed the code is pushed to GitHub (that's Milestone
+Do this after steps 1–6b, and after I've confirmed the code is pushed to GitHub (that's Milestone
 M0 — the app deploys straight from the GitHub repo).
 
 1. Go to **<https://vercel.com/signup>** and choose **Continue with GitHub** (the free "Hobby"
