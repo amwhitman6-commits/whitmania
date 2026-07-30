@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- Mastery Arcade — the turtle mark on chartreuse. See docs/BRAND_GUIDE.md §12.
+       Flat fills and one heavy outline so it survives 16px in a browser tab. -->
+  <rect width="48" height="48" rx="11" fill="#B7D14A"/>
+  <g stroke="#22301C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 34 q-3 4 -3 6" fill="none"/>
+    <path d="M34 34 q3 4 3 6" fill="none"/>
+    <path d="M12 30 q-1 -14 12 -18 q13 -4 20 6 q6 9 3 18 q-9 3 -18 3 q-11 0 -17 -3 z" fill="#4E7A2A"/>
+    <path d="M14 28 q-8 -1 -10 -8 q-1 -6 5 -7 q7 -1 9 6" fill="#8FCB5E"/>
+    <circle cx="9" cy="19" r="2" fill="#22301C" stroke="none"/>
+    <path d="M23 26 q-2 -8 4 -11 q7 -3 9 3 q2 6 -3 7 q-4 0 -3 -3" fill="none" stroke-width="2.2"/>
+  </g>
+</svg>

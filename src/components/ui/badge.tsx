@@ -19,10 +19,11 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: "border-rule bg-fill text-muted",
-        leaf: "border-leaf/40 bg-leaf/12 text-ink",
-        gold: "border-gold/50 bg-gold/18 text-ink",
-        brick: "border-brick/40 bg-brick/10 text-ink",
-        sky: "border-sky/40 bg-sky/12 text-ink",
+        /* Named for the role, per the note above — not for the paint. */
+        ready: "border-grass/40 bg-grass/15 text-ink",
+        review: "border-marigold/50 bg-marigold/22 text-ink",
+        live: "border-tomato/40 bg-tomato/12 text-ink",
+        done: "border-cobalt/40 bg-cobalt/15 text-ink",
         outline: "border-rule bg-transparent text-ink",
       },
     },

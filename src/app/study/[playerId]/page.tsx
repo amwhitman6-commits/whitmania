@@ -37,7 +37,7 @@ export default function StudyPlanPage() {
   if (error) {
     return (
       <Shell>
-        <AlertTriangle className="w-7 h-7 text-brick mx-auto mb-3" />
+        <AlertTriangle className="w-7 h-7 text-tomato mx-auto mb-3" />
         <p className="text-sm text-muted max-w-sm mx-auto">{error}</p>
       </Shell>
     );
@@ -45,7 +45,7 @@ export default function StudyPlanPage() {
   if (!plan) {
     return (
       <Shell>
-        <Loader2 className="w-6 h-6 animate-spin text-leaf mx-auto" />
+        <Loader2 className="w-6 h-6 animate-spin text-grass mx-auto" />
       </Shell>
     );
   }
@@ -119,7 +119,7 @@ export default function StudyPlanPage() {
               <Link
                 key={mode}
                 href={`/study/${playerId}/${ROUTE[mode]}`}
-                className="flex items-center gap-4 p-4 rounded-md bg-card border border-rule hover:border-leaf transition-colors group"
+                className="flex items-center gap-4 p-4 rounded-md bg-card border border-rule hover:border-grass transition-colors group"
               >
                 <span className="text-2xl" aria-hidden>
                   {meta.icon}
@@ -128,7 +128,7 @@ export default function StudyPlanPage() {
                   <p className="font-medium flex items-center gap-2">
                     {meta.label}
                     {done && (
-                      <span className="inline-flex items-center gap-1 text-xs text-leaf-deep font-normal">
+                      <span className="inline-flex items-center gap-1 text-xs text-grass font-normal">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         Done
                         {a.score !== null && a.maxScore ? ` · ${a.score}/${a.maxScore}` : ""}
@@ -140,7 +140,7 @@ export default function StudyPlanPage() {
                     {meta.blurb}
                   </p>
                 </div>
-                <ArrowRight className="w-4 h-4 text-muted group-hover:text-leaf-deep transition-colors" />
+                <ArrowRight className="w-4 h-4 text-muted group-hover:text-grass transition-colors" />
               </Link>
             );
           })}

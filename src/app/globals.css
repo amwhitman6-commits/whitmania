@@ -81,6 +81,25 @@
   --missed: #ee8a6e;
   --on-dusk: #1c2c18; /* label on a beacon/correct/missed fill */
 
+  /* Answer-option paints — position coding for A/B/C/D. Constant across themes
+     because both screens that show options (projector and student device) are
+     Dusk, and a tile must be the same colour in the room and in thirty hands.
+
+     Deliberately no green and no coral: a tile's own paint must never be
+     mistakable for the correct/missed reveal that lands on top of it. All four
+     carry --on-dusk between 5.0:1 and 10.8:1.
+
+     Their greyscale luminances are also spread on purpose — 0.30 / 0.47 / 0.60
+     / 0.72 — so the four tiles stay distinguishable to a colourblind student
+     even before the letter is read. An earlier pass had the blue and the teal
+     at 0.407 and 0.405, effectively the same tile in greyscale. The letter is
+     still the signal (rule 1 in DESIGN_SYSTEM.md); this just means the colour
+     is not actively unhelpful. */
+  --option-a: #5e9bcf; /* blue   — L 0.303 */
+  --option-c: #f0a0b6; /* pink   — L 0.470 */
+  --option-b: #f5c451; /* yellow — L 0.595 */
+  --option-d: #b4e7da; /* mint   — L 0.719 */
+
   /* Avatar palette — drawn from the brand hues so a lobby full of students
      still reads as one poster. Referenced by name from src/lib/utils.ts, which
      is why these are tokens rather than hexes in TypeScript. Each is a fill
@@ -177,6 +196,55 @@
   }
 }
 
+/* ------------------------------------------------------------ Dusk ground
+   A Dusk screen is dark whatever the teacher's theme. Marking a projected root
+   with `data-ground="dusk"` re-points the Daylight tokens at their Dusk
+   equivalents inside it, so a shared component — Button, Badge, EmptyState,
+   the turtle, the wordmark — lands correctly on a projector without needing a
+   second copy or a `tone` prop. Dusk's own tokens are unaffected; this only
+   changes what `--ink`, `--card` and the accents mean inside the marked tree.
+
+   The avatar paints move for the same reason: a student's stored
+   `var(--avatar-N)` stays one string, and resolves deep on the teacher's
+   roster and light on the projector. */
+[data-ground="dusk"] {
+  --paper: #1c2c18;
+  --card: #26381f;
+  --fill: #32492a;
+  --rule: #3e5634;
+  --ink: #f4efe0;
+  --muted: #9dae8c;
+
+  --grass: #8fcb5e;
+  --chartreuse: #c8de6b;
+  --marigold: #f5c451;
+  --tomato: #ee8a6e;
+  --cobalt: #7fb0dc;
+  --blossom: #f4a7bb;
+  --teal: #5fbaac;
+
+  --grass-hover: #a3d977;
+  --cobalt-hover: #9ac4e6;
+  --tomato-hover: #f4a08a;
+
+  --on-grass: #1c2c18;
+  --on-chartreuse: #1c2c18;
+  --on-marigold: #1c2c18;
+  --on-tomato: #1c2c18;
+  --on-cobalt: #1c2c18;
+  --on-blossom: #1c2c18;
+  --on-teal: #1c2c18;
+
+  --avatar-0: #8fcb5e;
+  --avatar-1: #7fb0dc;
+  --avatar-2: #ee8a6e;
+  --avatar-3: #5fbaac;
+  --avatar-4: #f5c451;
+  --avatar-5: #d59ecd;
+  --avatar-6: #b7d14a;
+  --avatar-7: #f4a7bb;
+}
+
 /* ============================================================================
    Tailwind theme — `inline` so every utility emits var(), which is what lets
    the values above be swapped at runtime by the theme toggle.
@@ -217,6 +285,10 @@
   --color-correct: var(--correct);
   --color-missed: var(--missed);
   --color-on-dusk: var(--on-dusk);
+  --color-option-a: var(--option-a);
+  --color-option-b: var(--option-b);
+  --color-option-c: var(--option-c);
+  --color-option-d: var(--option-d);
 
   /* Type — three voices. The display voice is a warm rounded face; the board
      contains no serif type at all, and its two lettering pins are both round

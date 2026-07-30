@@ -30,14 +30,14 @@ export default function GradebookPage() {
   if (error)
     return (
       <Shell>
-        <AlertTriangle className="w-7 h-7 text-brick mx-auto mb-3" />
+        <AlertTriangle className="w-7 h-7 text-tomato mx-auto mb-3" />
         <p className="text-sm text-muted">{error}</p>
       </Shell>
     );
   if (!book)
     return (
       <Shell>
-        <Loader2 className="w-6 h-6 animate-spin text-leaf mx-auto" />
+        <Loader2 className="w-6 h-6 animate-spin text-grass mx-auto" />
       </Shell>
     );
 
@@ -77,7 +77,7 @@ export default function GradebookPage() {
             </p>
             <Link
               href={`/dashboard/games/${gameId}/live`}
-              className="inline-block px-4 py-2 rounded-md bg-leaf text-on-leaf font-medium text-sm hover:bg-leaf-hover"
+              className="inline-block px-4 py-2 rounded-md bg-grass text-on-grass font-medium text-sm hover:bg-grass-hover"
             >
               Host it now
             </Link>
@@ -109,7 +109,7 @@ export default function GradebookPage() {
                     <td className="px-3 py-2.5">
                       <Link
                         href={`/dashboard/students/${r.playerId}`}
-                        className="flex items-center gap-2 font-medium hover:text-leaf-deep"
+                        className="flex items-center gap-2 font-medium hover:text-grass"
                       >
                         <span
                           className="w-6 h-6 rounded-full shrink-0"
@@ -166,9 +166,9 @@ function ActivityCell({
   if (!cell || cell.status === "pending")
     return <span className="text-muted">—</span>;
   if (cell.status === "in_progress")
-    return <span className="text-xs text-sky-deep">Started</span>;
+    return <span className="text-xs text-cobalt">Started</span>;
   return (
-    <span className="text-xs text-leaf-deep font-medium tabular-nums">
+    <span className="text-xs text-grass font-medium tabular-nums">
       {cell.score !== null && cell.maxScore ? `${cell.score}/${cell.maxScore}` : "Done"}
     </span>
   );

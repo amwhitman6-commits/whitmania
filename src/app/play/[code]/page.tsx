@@ -9,7 +9,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
-  Gamepad2,
   Clock,
   Zap,
   Flame,
@@ -32,12 +31,16 @@ import {
   submitAnswer,
   type SubmitResult,
 } from "@/lib/live";
+import { TurtleMark } from "@/components/ui/wordmark";
+import { Turtle } from "@/components/ui/turtle";
 
+/* The same four paints, in the same order, as the projector. A student looking
+   up at the board and down at their phone has to see one game, not two. */
 const OPTION_STYLES = [
-  "border-dim/30 bg-raised text-chalk",
-  "border-dim/30 bg-raised text-chalk",
-  "border-dim/30 bg-raised text-chalk",
-  "border-dim/30 bg-raised text-chalk",
+  "border-option-a bg-option-a text-on-dusk",
+  "border-option-b bg-option-b text-on-dusk",
+  "border-option-c bg-option-c text-on-dusk",
+  "border-option-d bg-option-d text-on-dusk",
 ];
 
 /** Remembering the player id survives a refresh without creating a second player. */
@@ -177,7 +180,7 @@ export default function PlayGamePage() {
       <Shell>
         <div className="text-center max-w-sm">
           <AlertTriangle className="w-8 h-8 text-beacon mx-auto mb-4" />
-          <h2 className="text-lg font-bold mb-2">Can&apos;t join that game</h2>
+          <h2 className="font-display text-lg font-bold mb-2">Can&apos;t join that game</h2>
           <p className="text-sm text-dim mb-6">{shown}</p>
           <Link href="/join" className="text-sm text-correct hover:underline">
             ← Try another code
@@ -242,11 +245,11 @@ export default function PlayGamePage() {
   const rank = me ? players.findIndex((p) => p.id === me.id) + 1 : 0;
 
   return (
-    <div className="min-h-screen flex flex-col bg-ground text-chalk">
+    <div className="min-h-screen flex flex-col bg-ground text-chalk" data-ground="dusk">
       {/* Top bar */}
       <div className="h-14 border-b border-raised flex items-center justify-between px-4 bg-surface backdrop-blur-sm">
         <div className="flex items-center gap-2 min-w-0">
-          <Gamepad2 className="w-5 h-5 text-correct shrink-0" />
+          <TurtleMark className="size-6 shrink-0" />
           <span className="text-sm font-medium truncate">
             {me?.displayName ?? "Player"}
           </span>
@@ -278,9 +281,9 @@ export default function PlayGamePage() {
         {state.phase === "lobby" && (
           <div className="text-center">
             <div className="w-16 h-16 rounded-md bg-correct/15 flex items-center justify-center mx-auto mb-6 animate-pulse">
-              <Gamepad2 className="w-8 h-8 text-correct" />
+              <Turtle mood="waiting" className="w-24" />
             </div>
-            <h2 className="text-xl font-bold mb-2">You&apos;re in!</h2>
+            <h2 className="font-display text-xl font-bold mb-2">You&apos;re in!</h2>
             <p className="text-dim text-sm mb-1">
               Playing as <span className="text-chalk font-medium">{me?.displayName}</span>
             </p>
@@ -333,7 +336,7 @@ export default function PlayGamePage() {
             </div>
 
             <div className="bg-surface border border-raised rounded-md p-6 mb-5 text-center">
-              <h2 className="text-lg font-bold leading-relaxed">{state.questionText}</h2>
+              <h2 className="font-display text-lg font-bold leading-relaxed">{state.questionText}</h2>
             </div>
 
             {state.options && state.options.length > 0 ? (
@@ -345,16 +348,23 @@ export default function PlayGamePage() {
                       key={opt}
                       onClick={() => send(opt)}
                       disabled={!!answeredThis || paused}
+                      /* Picked keeps its own paint and gains an ink ring. It
+                         deliberately does NOT go green: this is "locked in",
+                         not "right", and the student finds out which at the
+                         reveal like everybody else. */
                       className={`p-5 rounded-md border-2 flex items-center gap-3 font-medium text-sm text-left transition-all active:scale-[0.98] ${
-                        picked
-                          ? "border-correct bg-correct/15 text-correct ring-2 ring-correct"
-                          : OPTION_STYLES[i % OPTION_STYLES.length]
+                        OPTION_STYLES[i % OPTION_STYLES.length]
+                      } ${
+                        picked ? "ring-4 ring-chalk ring-offset-2 ring-offset-ground" : ""
                       } ${answeredThis && !picked ? "opacity-40" : ""}`}
                     >
-                      <span className="w-6 h-6 rounded-md bg-black/20 flex items-center justify-center text-xs font-bold shrink-0">
+                      <span className="w-6 h-6 rounded-md border-2 border-current flex items-center justify-center text-xs font-bold shrink-0">
                         {OPTION_LETTERS[i]}
                       </span>
                       <span className="flex-1">{opt}</span>
+                      {picked && (
+                        <span className="label-key shrink-0">Locked in</span>
+                      )}
                     </button>
                   );
                 })}
@@ -452,7 +462,7 @@ export default function PlayGamePage() {
         {state.phase === "finished" && (
           <div className="w-full max-w-md mx-auto text-center">
             <div className="text-5xl mb-4">🎯</div>
-            <h2 className="text-2xl font-bold mb-1">Game complete!</h2>
+            <h2 className="font-display text-2xl font-bold mb-1">Game complete!</h2>
             {rank > 0 && (
               <p className="text-dim text-sm mb-6">
                 You finished #{rank} of {players.length}
@@ -509,7 +519,7 @@ export default function PlayGamePage() {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-ground p-4 text-chalk">
+    <div className="min-h-screen flex items-center justify-center bg-ground p-4 text-chalk" data-ground="dusk">
       {children}
     </div>
   );

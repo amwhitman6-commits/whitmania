@@ -20,25 +20,34 @@ import {
   Loader2,
   AlertTriangle,
   Power,
+  Timer,
+  Hand,
 } from "lucide-react";
 import { useLiveSession } from "@/lib/use-live-session";
+import { avatarTint } from "@/lib/utils";
 import { useClientValue } from "@/lib/use-client-value";
 import {
   closeSession,
+  getAutoAdvance,
   getOrCreateSessionForGame,
   OPTION_LETTERS,
   pauseSession,
   resumeSession,
+  setAutoAdvance,
   skipPhase,
   startSession,
   type LivePlayer,
 } from "@/lib/live";
 
+/* Poster-paint tiles, one hue per position. A is blue in the room and blue in
+   thirty hands — the student screen uses the same four in the same order.
+   No green and no coral among them, so a tile's own paint can never be read as
+   the correct/missed reveal that lands on top of it. */
 const OPTION_STYLES = [
-  "border-dim/30 bg-raised text-chalk",
-  "border-dim/30 bg-raised text-chalk",
-  "border-dim/30 bg-raised text-chalk",
-  "border-dim/30 bg-raised text-chalk",
+  "border-option-a bg-option-a text-on-dusk",
+  "border-option-b bg-option-b text-on-dusk",
+  "border-option-c bg-option-c text-on-dusk",
+  "border-option-d bg-option-d text-on-dusk",
 ];
 
 function initials(name: string) {
@@ -57,6 +66,10 @@ export default function LiveGamePage() {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [bootError, setBootError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // Hands-free vs. teacher-paced. Null until we've read the session, so the
+  // button never flashes the wrong label on the projector.
+  const [autoAdvance, setAutoAdvanceState] = useState<boolean | null>(null);
 
   // Whatever address this projector is actually on — localhost while Amanda is
   // testing, the real domain in class.
@@ -83,6 +96,25 @@ export default function LiveGamePage() {
     };
   }, [gameId]);
 
+  // Read once per session. Nothing else changes this flag, so there's no need
+  // to keep polling it alongside the game state.
+  useEffect(() => {
+    if (!sessionId) return;
+    let cancelled = false;
+    getAutoAdvance(sessionId)
+      .then((on) => {
+        if (!cancelled) setAutoAdvanceState(on);
+      })
+      .catch(() => {
+        // Pre-0006 databases, or a read that failed: assume the historical
+        // behaviour rather than showing a switch that would lie.
+        if (!cancelled) setAutoAdvanceState(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionId]);
+
   const { state, players, remaining, fraction, answeredPlayerIds, loading, error, refresh } =
     useLiveSession(sessionId, { isHost: true });
 
@@ -101,10 +133,10 @@ export default function LiveGamePage() {
   const shown = bootError ?? error;
   if (shown) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-ground text-chalk">
+      <div className="min-h-screen flex items-center justify-center p-6 bg-ground text-chalk" data-ground="dusk">
         <div className="max-w-md text-center">
           <AlertTriangle className="w-8 h-8 text-beacon mx-auto mb-4" />
-          <h1 className="text-lg font-bold mb-2">Can&apos;t host this game</h1>
+          <h1 className="font-display text-lg font-bold mb-2">Can&apos;t host this game</h1>
           <p className="text-sm text-dim mb-6">{shown}</p>
           <Link
             href={`/dashboard/games/${gameId}`}
@@ -119,7 +151,7 @@ export default function LiveGamePage() {
 
   if (loading || !state) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-ground text-chalk">
+      <div className="min-h-screen flex items-center justify-center bg-ground text-chalk" data-ground="dusk">
         <Loader2 className="w-6 h-6 animate-spin text-correct" />
       </div>
     );
@@ -127,9 +159,9 @@ export default function LiveGamePage() {
 
   if (state.questionCount === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-ground text-chalk">
+      <div className="min-h-screen flex items-center justify-center p-6 bg-ground text-chalk" data-ground="dusk">
         <div className="max-w-md text-center">
-          <h1 className="text-lg font-bold mb-2">This game has no questions yet</h1>
+          <h1 className="font-display text-lg font-bold mb-2">This game has no questions yet</h1>
           <p className="text-sm text-dim mb-6">
             Add some questions and then host it with your class.
           </p>
@@ -149,7 +181,7 @@ export default function LiveGamePage() {
   const inPlay = state.phase === "question" || state.phase === "reveal";
 
   return (
-    <div className="min-h-screen flex flex-col bg-ground text-chalk">
+    <div className="min-h-screen flex flex-col bg-ground text-chalk" data-ground="dusk">
       {/* Top bar */}
       <div className="h-14 border-b border-raised flex items-center justify-between px-4 bg-surface backdrop-blur-sm">
         <div className="flex items-center gap-3">
@@ -212,12 +244,15 @@ export default function LiveGamePage() {
               {players.map((p) => (
                 <div
                   key={p.id}
-                  className="px-3 py-1.5 rounded-full text-sm font-medium"
+                  /* The hue reads through the fill and the hairline; the name
+                     itself stays chalk. An avatar paint as text on a wash of
+                     its own hue measures around 3.7:1 — same reason Badge puts
+                     its label in ink rather than in the accent. */
+                  className="px-3 py-1.5 rounded-full text-sm font-medium text-chalk"
                   style={{
-                    backgroundColor: p.avatarColor + "20",
-                    color: p.avatarColor,
+                    backgroundColor: avatarTint(p.avatarColor, 22),
                     borderWidth: 1,
-                    borderColor: p.avatarColor + "30",
+                    borderColor: avatarTint(p.avatarColor, 55),
                   }}
                 >
                   {p.displayName}
@@ -303,7 +338,7 @@ export default function LiveGamePage() {
               <p className="text-xs text-dim mb-2 uppercase tracking-wide">
                 Question {state.currentQuestionIndex + 1}
               </p>
-              <h2 className="text-2xl font-bold leading-relaxed">{state.questionText}</h2>
+              <h2 className="font-display text-2xl font-bold leading-relaxed">{state.questionText}</h2>
             </div>
 
             {/* Options — fixed order, decided by the server, never reshuffled */}
@@ -316,19 +351,28 @@ export default function LiveGamePage() {
                   return (
                     <div
                       key={opt}
-                      className={`p-4 rounded-md border flex items-center gap-3 font-medium transition-colors ${
+                      /* On reveal the right answer goes to a heavy correct
+                         border and the rest go flat — so the answer reads from
+                         the back of the room through weight and the word, not
+                         only through hue. */
+                      className={`p-4 rounded-md border-2 flex items-center gap-3 font-medium transition-colors ${
                         isCorrect
-                          ? "border-correct bg-correct/15 text-correct"
+                          ? "border-correct border-4 bg-correct text-on-dusk"
                           : dimmed
                           ? "border-dim/30 bg-raised text-dim"
                           : OPTION_STYLES[i % OPTION_STYLES.length]
                       }`}
                     >
-                      <span className="w-6 h-6 rounded-md bg-black/20 flex items-center justify-center text-xs font-bold shrink-0">
+                      <span className="w-6 h-6 rounded-md border-2 border-current flex items-center justify-center text-xs font-bold shrink-0">
                         {OPTION_LETTERS[i]}
                       </span>
                       <span className="flex-1 text-left">{opt}</span>
-                      {isCorrect && <CheckCircle2 className="w-5 h-5 shrink-0" />}
+                      {isCorrect && (
+                        <>
+                          <span className="label-key shrink-0">Correct</span>
+                          <CheckCircle2 className="w-5 h-5 shrink-0" />
+                        </>
+                      )}
                     </div>
                   );
                 })}
@@ -383,6 +427,44 @@ export default function LiveGamePage() {
                 <SkipForward className="w-4 h-4" />
                 {state.phase === "question" ? "Reveal now" : "Next now"}
               </button>
+              {/*
+                Auto-advance. On (the default) the game runs itself so Amanda
+                can walk the room; off holds every question until she presses
+                "Reveal now" / "Next now". The flag is only obeyed once
+                0006_audit_fixes.sql is applied.
+              */}
+              <button
+                onClick={() =>
+                  run(async () => {
+                    const next = !(autoAdvance ?? true);
+                    await setAutoAdvance(state.sessionId, next);
+                    setAutoAdvanceState(next);
+                  })
+                }
+                disabled={busy || autoAdvance === null}
+                title={
+                  autoAdvance ?? true
+                    ? "The game moves on by itself when the timer runs out."
+                    : "The game waits for you at every question."
+                }
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-md font-semibold text-sm border disabled:opacity-40 ${
+                  autoAdvance ?? true
+                    ? "bg-raised border-dim/30 text-dim hover:text-chalk"
+                    : "bg-beacon/15 text-beacon border-beacon/40"
+                }`}
+              >
+                {autoAdvance ?? true ? (
+                  <>
+                    <Timer className="w-4 h-4" />
+                    Auto
+                  </>
+                ) : (
+                  <>
+                    <Hand className="w-4 h-4" />
+                    Manual
+                  </>
+                )}
+              </button>
               <button
                 onClick={() => run(() => closeSession(state.sessionId))}
                 disabled={busy}
@@ -415,7 +497,7 @@ export default function LiveGamePage() {
         {state.phase === "finished" && (
           <div className="w-full max-w-md mx-auto text-center">
             <div className="text-6xl mb-4">🏆</div>
-            <h2 className="text-3xl font-bold mb-2">Game Over!</h2>
+            <h2 className="font-display text-3xl font-bold mb-2">Game Over!</h2>
             <p className="text-dim mb-8 text-sm">
               {players.length} student{players.length !== 1 ? "s" : ""} played{" "}
               {state.questionCount} question{state.questionCount !== 1 ? "s" : ""}.

@@ -8,6 +8,8 @@ import { useRouter } from "next/navigation";
 import { Gamepad2, Loader2 } from "lucide-react";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useClientValue } from "@/lib/use-client-value";
+import { Wordmark } from "@/components/ui/wordmark";
+import { PatternGround } from "@/components/ui/patterns";
 
 /**
  * Supabase's own wording for a provider that hasn't been switched on is
@@ -67,18 +69,15 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-paper">
+    <div className="relative isolate min-h-screen flex items-center justify-center px-4 bg-paper">
+      <PatternGround variant="coil" className="text-grass opacity-[0.07]" />
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-10">
           <Link href="/" className="inline-flex items-center gap-2 mb-6">
-            <Gamepad2 className="w-10 h-10 text-leaf-deep" />
-            <span className="text-2xl font-bold tracking-tight">
-              <span className="text-ink">Mastery</span>
-              <span className="text-muted ml-1">Arcade</span>
-            </span>
+            <Wordmark size="lg" />
           </Link>
-          <h1 className="text-2xl font-bold mt-4 mb-2">Welcome back</h1>
+          <h1 className="font-display text-2xl font-bold mt-4 mb-2">Welcome back</h1>
           <p className="text-muted text-sm">
             Sign in to create and manage your classroom games.
           </p>
@@ -90,6 +89,10 @@ export default function LoginPage() {
           <button
             onClick={handleGoogleLogin}
             disabled={busy}
+            /* The one sanctioned exception to the no-hardcoded-hex rule, noted
+               at the top of globals.css: Google's sign-in button and mark are
+               fixed by their brand terms — the white ground, the #1F1F1F label
+               and the four mark colours below may not be restyled to ours. */
             className="w-full flex items-center justify-center gap-3 px-6 py-3 rounded-md border border-rule bg-white text-[#1F1F1F] font-semibold text-sm hover:bg-[#F5F5F5] transition-colors disabled:opacity-60"
           >
             {busy ? (
@@ -118,7 +121,7 @@ export default function LoginPage() {
           </button>
 
           {error && (
-            <p className="mt-4 border border-brick/40 bg-brick/10 px-3 py-2 text-xs leading-relaxed text-ink">
+            <p className="mt-4 border border-tomato/40 bg-tomato/10 px-3 py-2 text-xs leading-relaxed text-ink rounded-sm">
               {error}
             </p>
           )}
@@ -153,7 +156,7 @@ export default function LoginPage() {
         {/* Bottom link */}
         <p className="text-center text-sm text-muted mt-6">
           Student?{" "}
-          <Link href="/join" className="text-leaf-deep hover:underline">
+          <Link href="/join" className="text-grass hover:underline">
             Join a game instead →
           </Link>
         </p>

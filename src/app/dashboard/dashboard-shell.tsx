@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Gamepad2,
   LayoutDashboard,
   FolderOpen,
   Plus,
@@ -17,6 +16,8 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { getSupabase } from "@/lib/supabase/client";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Wordmark } from "@/components/ui/wordmark";
+import { TurtleMark } from "@/components/ui/wordmark";
 
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
@@ -84,7 +85,7 @@ export default function DashboardShell({
         {/* Logo */}
         <div className="h-16 flex items-center justify-between px-5 border-b border-raised">
           <Link href="/dashboard" className="flex items-center gap-2">
-            <Gamepad2 className="w-6 h-6 text-correct" />
+            <TurtleMark className="size-7 shrink-0" />
             <span className="text-lg font-bold tracking-tight">
               <span className="text-chalk">Mastery</span>
               <span className="text-dim ml-0.5">Arcade</span>
@@ -131,10 +132,10 @@ export default function DashboardShell({
           <div className="[&_button]:text-dim [&_button:hover]:bg-raised [&_button:hover]:text-chalk">
             <ThemeToggle />
           </div>
-          <button className={sidebarItem}>
+          <Link href="/dashboard/settings" className={sidebarItem}>
             <Settings className="w-5 h-5" />
             Settings
-          </button>
+          </Link>
           <button
             onClick={handleSignOut}
             disabled={signingOut}
@@ -185,11 +186,7 @@ export default function DashboardShell({
             <Menu className="w-6 h-6" />
           </button>
           <Link href="/dashboard" className="flex items-center gap-2">
-            <Gamepad2 className="w-5 h-5 text-leaf-deep" />
-            <span className="font-bold text-sm">
-              <span className="text-ink">Mastery</span>
-              <span className="text-muted ml-0.5">Arcade</span>
-            </span>
+            <Wordmark size="sm" />
           </Link>
           <div className="w-6" /> {/* spacer */}
         </header>

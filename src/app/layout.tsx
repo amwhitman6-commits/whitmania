@@ -5,7 +5,6 @@ export const metadata: Metadata = {
   title: "Mastery Arcade | Accuracy-First Classroom Games",
   description:
     "AI-powered classroom learning platform that combines competitive gameplay, formative assessment, and adaptive remediation. Because accuracy matters more than speed.",
-  icons: { icon: "/favicon.ico" },
 };
 
 // Applied before first paint so a teacher who chose dark never sees a flash of

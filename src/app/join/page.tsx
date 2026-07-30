@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Gamepad2, ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
+import { Wordmark } from "@/components/ui/wordmark";
 import { generateDisplayName } from "@/lib/utils";
 import { findSessionByCode } from "@/lib/live";
 import { useClientValue } from "@/lib/use-client-value";
+import { PatternGround } from "@/components/ui/patterns";
 
 // Cached at module scope so every read returns the same name — a fresh random
 // string on each call would re-render this page forever.
@@ -89,18 +91,15 @@ export default function JoinPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-ground text-chalk">
+    <div className="relative isolate min-h-screen flex items-center justify-center px-4 bg-ground text-chalk" data-ground="dusk">
+      <PatternGround variant="stars" className="text-chalk opacity-[0.06]" />
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-10">
           <Link href="/" className="inline-flex items-center gap-2 mb-6">
-            <Gamepad2 className="w-10 h-10 text-correct" />
-            <span className="text-2xl font-bold tracking-tight">
-              <span className="text-correct">Mastery</span>
-              <span className="text-dim ml-1">Arcade</span>
-            </span>
+            <Wordmark size="lg" />
           </Link>
-          <h1 className="text-2xl font-bold mt-4 mb-2">Join a Game</h1>
+          <h1 className="font-display text-2xl font-bold mt-4 mb-2">Join a Game</h1>
           <p className="text-dim text-sm">
             Enter the game code from your teacher to get started.
           </p>

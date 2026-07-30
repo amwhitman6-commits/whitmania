@@ -78,12 +78,12 @@ export default function RetryQuizPage() {
   }
 
   if (error) return <Shell><p className="text-sm text-muted">{error}</p></Shell>;
-  if (!ready) return <Shell><Loader2 className="w-6 h-6 animate-spin text-leaf" /></Shell>;
+  if (!ready) return <Shell><Loader2 className="w-6 h-6 animate-spin text-grass" /></Shell>;
 
   if (!questions.length)
     return (
       <Shell>
-        <CheckCircle2 className="w-8 h-8 text-leaf mx-auto mb-3" />
+        <CheckCircle2 className="w-8 h-8 text-grass mx-auto mb-3" />
         <p className="font-display text-xl mb-1">Nothing to retry</p>
         <p className="text-sm text-muted mb-5">You answered every question correctly.</p>
         <Back playerId={playerId} />
@@ -110,7 +110,7 @@ export default function RetryQuizPage() {
           </button>
           <Link
             href={`/study/${playerId}`}
-            className="px-4 py-2 rounded-md bg-leaf text-on-leaf font-medium text-sm hover:bg-leaf-hover"
+            className="px-4 py-2 rounded-md bg-grass text-on-grass font-medium text-sm hover:bg-grass-hover"
           >
             Back to study plan
           </Link>
@@ -150,18 +150,18 @@ export default function RetryQuizPage() {
                 disabled={!!m || busy}
                 className={`w-full flex items-center gap-3 p-4 rounded-md border text-left transition-colors ${
                   isAnswer
-                    ? "border-leaf bg-leaf/10"
+                    ? "border-grass bg-grass/10"
                     : picked
-                    ? "border-brick bg-brick/10"
-                    : "border-rule bg-card hover:border-leaf disabled:hover:border-rule"
+                    ? "border-tomato bg-tomato/10"
+                    : "border-rule bg-card hover:border-grass disabled:hover:border-rule"
                 }`}
               >
                 <span className="w-6 h-6 rounded-md bg-fill border border-rule flex items-center justify-center text-xs font-[650] shrink-0">
                   {LETTERS[idx]}
                 </span>
                 <span className="flex-1">{opt}</span>
-                {isAnswer && <CheckCircle2 className="w-4 h-4 text-leaf-deep shrink-0" />}
-                {picked && !m?.isCorrect && <XCircle className="w-4 h-4 text-brick-deep shrink-0" />}
+                {isAnswer && <CheckCircle2 className="w-4 h-4 text-grass shrink-0" />}
+                {picked && !m?.isCorrect && <XCircle className="w-4 h-4 text-tomato shrink-0" />}
               </button>
             );
           })}
@@ -169,12 +169,12 @@ export default function RetryQuizPage() {
 
         {m && (
           <div className="flex items-center justify-between">
-            <p className={`text-sm font-medium ${m.isCorrect ? "text-leaf-deep" : "text-brick-deep"}`}>
+            <p className={`text-sm font-medium ${m.isCorrect ? "text-grass" : "text-tomato"}`}>
               {m.isCorrect ? "Correct this time" : `The answer is ${m.correctAnswer}`}
             </p>
             <button
               onClick={() => setI((n) => n + 1)}
-              className="px-4 py-2 rounded-md bg-leaf text-on-leaf font-medium text-sm hover:bg-leaf-hover"
+              className="px-4 py-2 rounded-md bg-grass text-on-grass font-medium text-sm hover:bg-grass-hover"
             >
               {i + 1 >= questions.length ? "See results" : "Next"}
             </button>

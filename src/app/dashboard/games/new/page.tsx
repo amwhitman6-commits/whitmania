@@ -167,7 +167,7 @@ export default function CreateGamePage() {
           <ArrowLeft className="w-5 h-5" />
         </Link>
         <div>
-          <h1 className="text-2xl font-bold">Create New Game</h1>
+          <h1 className="font-display text-2xl font-bold">Create New Game</h1>
           <p className="text-muted text-sm mt-0.5">
             {step === "upload" && "Upload a file or paste your lesson content."}
             {step === "settings" && "Choose how many questions and what kind."}
@@ -184,9 +184,9 @@ export default function CreateGamePage() {
             <div
               className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
                 step === s.key
-                  ? "bg-leaf-deep text-on-leaf"
+                  ? "bg-grass text-on-grass"
                   : currentStepIndex > i
-                  ? "bg-leaf/12 text-ink"
+                  ? "bg-grass/12 text-ink"
                   : "bg-fill text-muted"
               }`}
               title={s.label}
@@ -196,7 +196,7 @@ export default function CreateGamePage() {
             {i < STEPS.length - 1 && (
               <div
                 className={`flex-1 h-0.5 ${
-                  currentStepIndex > i ? "bg-leaf/12" : "bg-rule"
+                  currentStepIndex > i ? "bg-grass/12" : "bg-rule"
                 }`}
               />
             )}
@@ -206,8 +206,8 @@ export default function CreateGamePage() {
 
       {/* Error banner */}
       {error && (
-        <div className="mb-6 flex items-start gap-3 bg-brick/10 border border-brick/40 rounded-md p-4">
-          <AlertTriangle className="w-5 h-5 text-brick-deep shrink-0 mt-0.5" />
+        <div className="mb-6 flex items-start gap-3 bg-tomato/10 border border-tomato/40 rounded-md p-4">
+          <AlertTriangle className="w-5 h-5 text-tomato shrink-0 mt-0.5" />
           <p className="text-sm text-muted">{error}</p>
           <button onClick={() => setError(null)} className="ml-auto text-muted">
             <X className="w-4 h-4" />
@@ -225,7 +225,7 @@ export default function CreateGamePage() {
               placeholder="e.g., Narrative Writing Vocabulary"
               value={gameTitle}
               onChange={(e) => setGameTitle(e.target.value)}
-              className="w-full px-4 py-3 rounded-md bg-card border border-rule text-sm placeholder:text-muted focus:outline-none focus:border-leaf/40 transition-colors"
+              className="w-full px-4 py-3 rounded-md bg-card border border-rule text-sm placeholder:text-muted focus:outline-none focus:border-grass/40 transition-colors"
             />
           </div>
 
@@ -233,7 +233,7 @@ export default function CreateGamePage() {
           <div
             onDrop={handleDrop}
             onDragOver={(e) => e.preventDefault()}
-            className="border-2 border-dashed border-rule rounded-md p-10 text-center hover:border-leaf/40 transition-colors"
+            className="border-2 border-dashed border-rule rounded-md p-10 text-center hover:border-grass/40 transition-colors"
           >
             <input
               ref={fileInputRef}
@@ -248,12 +248,12 @@ export default function CreateGamePage() {
             />
             {parsing ? (
               <div className="flex flex-col items-center gap-3">
-                <Loader2 className="w-8 h-8 text-leaf-deep animate-spin" />
+                <Loader2 className="w-8 h-8 text-grass animate-spin" />
                 <p className="text-sm text-muted">Reading your file...</p>
               </div>
             ) : fileName ? (
               <div className="flex items-center justify-center gap-3">
-                <FileText className="w-8 h-8 text-leaf-deep" />
+                <FileText className="w-8 h-8 text-grass" />
                 <div className="text-left">
                   <p className="font-medium">{fileName}</p>
                   <p className="text-xs text-muted">
@@ -289,7 +289,7 @@ export default function CreateGamePage() {
           </div>
 
           {warning && (
-            <div className="flex items-start gap-3 bg-gold/18 border border-gold/50 rounded-md p-4">
+            <div className="flex items-start gap-3 bg-marigold/18 border border-marigold/50 rounded-md p-4">
               <AlertTriangle className="w-5 h-5 text-ink shrink-0 mt-0.5" />
               <p className="text-sm text-muted">{warning}</p>
             </div>
@@ -304,7 +304,7 @@ export default function CreateGamePage() {
               value={content}
               onChange={(e) => setContent(e.target.value)}
               rows={8}
-              className="w-full px-4 py-3 rounded-md bg-card border border-rule text-sm placeholder:text-muted focus:outline-none focus:border-leaf/40 transition-colors resize-y font-mono"
+              className="w-full px-4 py-3 rounded-md bg-card border border-rule text-sm placeholder:text-muted focus:outline-none focus:border-grass/40 transition-colors resize-y font-mono"
             />
             <p className="text-xs text-muted mt-2">
               {content.trim().length < 40
@@ -317,7 +317,7 @@ export default function CreateGamePage() {
             <button
               onClick={() => setStep("settings")}
               disabled={!canContinue}
-              className="flex items-center gap-2 px-6 py-3 rounded-md bg-leaf-deep text-on-leaf font-semibold text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:bg-leaf-hover transition-all"
+              className="flex items-center gap-2 px-6 py-3 rounded-md bg-grass text-on-grass font-semibold text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:bg-grass-hover transition-all"
             >
               Continue
               <ArrowRight className="w-4 h-4" />
@@ -333,12 +333,12 @@ export default function CreateGamePage() {
             <div
               className={`flex items-center gap-3 rounded-md p-4 border ${
                 aiConfigured
-                  ? "bg-leaf/12 border-leaf/40"
+                  ? "bg-grass/12 border-grass/40"
                   : "bg-fill border-rule"
               }`}
             >
               <Sparkles
-                className={`w-5 h-5 ${aiConfigured ? "text-leaf-deep" : "text-muted"}`}
+                className={`w-5 h-5 ${aiConfigured ? "text-grass" : "text-muted"}`}
               />
               <div>
                 <p className="text-sm font-medium">
@@ -366,7 +366,7 @@ export default function CreateGamePage() {
                   onClick={() => setQuestionCount(n)}
                   className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                     questionCount === n
-                      ? "bg-leaf/12 text-ink border border-leaf/40"
+                      ? "bg-grass/12 text-ink border border-grass/40"
                       : "bg-card border border-rule text-muted hover:text-ink"
                   }`}
                 >
@@ -384,7 +384,7 @@ export default function CreateGamePage() {
                 onChange={(e) =>
                   setQuestionCount(Math.min(50, Math.max(1, Number(e.target.value) || 1)))
                 }
-                className="w-24 px-3 py-2 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-leaf/40"
+                className="w-24 px-3 py-2 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-grass/40"
               />
               <span className="text-xs text-muted">max 50</span>
             </div>
@@ -402,13 +402,13 @@ export default function CreateGamePage() {
                   onClick={() => setFormat(opt.value)}
                   className={`text-left p-4 rounded-md border transition-colors ${
                     format === opt.value
-                      ? "bg-leaf/12 border-leaf/40"
+                      ? "bg-grass/12 border-grass/40"
                       : "bg-card border-rule hover:border-rule"
                   }`}
                 >
                   <p
                     className={`text-sm font-medium mb-1 ${
-                      format === opt.value ? "text-leaf-deep" : ""
+                      format === opt.value ? "text-grass" : ""
                     }`}
                   >
                     {opt.label}
@@ -429,7 +429,7 @@ export default function CreateGamePage() {
             </button>
             <button
               onClick={handleGenerate}
-              className="flex items-center gap-2 px-6 py-3 rounded-md bg-leaf-deep text-on-leaf font-semibold text-sm hover:bg-leaf-hover transition-all"
+              className="flex items-center gap-2 px-6 py-3 rounded-md bg-grass text-on-grass font-semibold text-sm hover:bg-grass-hover transition-all"
             >
               <Sparkles className="w-4 h-4" />
               Generate {questionCount} Questions
@@ -442,10 +442,10 @@ export default function CreateGamePage() {
       {/* ───── STEP 3: Processing ───── */}
       {step === "processing" && (
         <div className="text-center py-16">
-          <div className="w-20 h-20 rounded-md bg-leaf/12 flex items-center justify-center mx-auto mb-6">
-            <Loader2 className="w-10 h-10 text-leaf-deep animate-spin" />
+          <div className="w-20 h-20 rounded-md bg-grass/12 flex items-center justify-center mx-auto mb-6">
+            <Loader2 className="w-10 h-10 text-grass animate-spin" />
           </div>
-          <h2 className="text-xl font-bold mb-2">Writing your questions...</h2>
+          <h2 className="font-display text-xl font-bold mb-2">Writing your questions...</h2>
           <p className="text-muted text-sm max-w-md mx-auto">
             Reading your content, pulling out the key concepts, and writing {questionCount}{" "}
             questions with plausible wrong answers. This usually takes 10–30 seconds.
@@ -457,8 +457,8 @@ export default function CreateGamePage() {
       {step === "review" && (
         <div className="space-y-6">
           <div className="bg-card border border-rule rounded-md p-5 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-md bg-leaf/12 flex items-center justify-center">
-              <CheckCircle2 className="w-5 h-5 text-leaf-deep" />
+            <div className="w-10 h-10 rounded-md bg-grass/12 flex items-center justify-center">
+              <CheckCircle2 className="w-5 h-5 text-grass" />
             </div>
             <div>
               <p className="text-sm font-medium">
@@ -472,7 +472,7 @@ export default function CreateGamePage() {
           </div>
 
           {generationNotice && (
-            <div className="flex items-start gap-3 bg-gold/18 border border-gold/50 rounded-md p-4">
+            <div className="flex items-start gap-3 bg-marigold/18 border border-marigold/50 rounded-md p-4">
               <AlertTriangle className="w-5 h-5 text-ink shrink-0 mt-0.5" />
               <p className="text-sm text-muted">{generationNotice}</p>
             </div>
@@ -484,14 +484,14 @@ export default function CreateGamePage() {
               type="text"
               value={gameTitle}
               onChange={(e) => setGameTitle(e.target.value)}
-              className="w-full px-4 py-3 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-leaf/40 transition-colors"
+              className="w-full px-4 py-3 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-grass/40 transition-colors"
             />
           </div>
 
           {concepts.length > 0 && (
             <div>
-              <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-sky/12 flex items-center justify-center text-xs text-ink">
+              <h3 className="font-display text-sm font-semibold mb-3 flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-cobalt/12 flex items-center justify-center text-xs text-ink">
                   {concepts.length}
                 </span>
                 Concepts Found
@@ -503,7 +503,7 @@ export default function CreateGamePage() {
                     className="px-3 py-1.5 rounded-md bg-card border border-rule text-xs"
                     title={c.definition}
                   >
-                    <span className="font-medium text-sky-deep">{c.term}</span>
+                    <span className="font-medium text-cobalt">{c.term}</span>
                   </div>
                 ))}
               </div>
@@ -511,8 +511,8 @@ export default function CreateGamePage() {
           )}
 
           <div>
-            <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-leaf/12 flex items-center justify-center text-xs text-ink">
+            <h3 className="font-display text-sm font-semibold mb-3 flex items-center gap-2">
+              <span className="w-5 h-5 rounded-full bg-grass/12 flex items-center justify-center text-xs text-ink">
                 {questions.length}
               </span>
               Questions
@@ -537,10 +537,10 @@ export default function CreateGamePage() {
                     <span
                       className={`px-2 py-0.5 rounded-md text-xs font-medium ${
                         q.difficulty === "easy"
-                          ? "bg-leaf/12 text-ink"
+                          ? "bg-grass/12 text-ink"
                           : q.difficulty === "medium"
-                          ? "bg-gold/18 text-ink"
-                          : "bg-brick/10 text-ink"
+                          ? "bg-marigold/18 text-ink"
+                          : "bg-tomato/10 text-ink"
                       }`}
                     >
                       {q.difficulty}
@@ -556,7 +556,7 @@ export default function CreateGamePage() {
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
                       <button
-                        className="p-1 rounded-md hover:bg-fill text-muted hover:text-brick-deep"
+                        className="p-1 rounded-md hover:bg-fill text-muted hover:text-tomato"
                         onClick={(e) => {
                           e.stopPropagation();
                           setQuestions((prev) => prev.filter((_, i) => i !== index));
@@ -576,12 +576,12 @@ export default function CreateGamePage() {
                           type="text"
                           value={q.questionText}
                           onChange={(e) => updateQuestion(index, { questionText: e.target.value })}
-                          className="w-full px-3 py-2 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-leaf/40"
+                          className="w-full px-3 py-2 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-grass/40"
                         />
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="text-xs text-leaf-deep mb-1 block">
+                          <label className="text-xs text-grass mb-1 block">
                             ✓ Correct Answer
                           </label>
                           <input
@@ -590,7 +590,7 @@ export default function CreateGamePage() {
                             onChange={(e) =>
                               updateQuestion(index, { correctAnswer: e.target.value })
                             }
-                            className="w-full px-3 py-2 rounded-md bg-card border border-leaf/40 text-sm focus:outline-none focus:border-leaf/40"
+                            className="w-full px-3 py-2 rounded-md bg-card border border-grass/40 text-sm focus:outline-none focus:border-grass/40"
                           />
                         </div>
                         {q.distractors.map((d, di) => (
@@ -606,7 +606,7 @@ export default function CreateGamePage() {
                                 next[di] = e.target.value;
                                 updateQuestion(index, { distractors: next });
                               }}
-                              className="w-full px-3 py-2 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-leaf/40"
+                              className="w-full px-3 py-2 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-grass/40"
                             />
                           </div>
                         ))}
@@ -618,7 +618,7 @@ export default function CreateGamePage() {
                             type="text"
                             value={q.conceptTag ?? ""}
                             onChange={(e) => updateQuestion(index, { conceptTag: e.target.value })}
-                            className="w-full px-3 py-2 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-leaf/40"
+                            className="w-full px-3 py-2 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-grass/40"
                           />
                         </div>
                         <div>
@@ -630,7 +630,7 @@ export default function CreateGamePage() {
                                 difficulty: e.target.value as GeneratedQuestion["difficulty"],
                               })
                             }
-                            className="px-3 py-2 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-leaf/40"
+                            className="px-3 py-2 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-grass/40"
                           >
                             <option value="easy">easy</option>
                             <option value="medium">medium</option>
@@ -657,7 +657,7 @@ export default function CreateGamePage() {
             <button
               onClick={handleSave}
               disabled={saving || questions.length === 0}
-              className="flex items-center gap-2 px-6 py-2.5 rounded-md bg-leaf-deep text-on-leaf font-semibold text-sm hover:bg-leaf-hover transition-all disabled:opacity-40"
+              className="flex items-center gap-2 px-6 py-2.5 rounded-md bg-grass text-on-grass font-semibold text-sm hover:bg-grass-hover transition-all disabled:opacity-40"
             >
               {saving ? (
                 <>

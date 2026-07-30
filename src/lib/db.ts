@@ -8,8 +8,8 @@
 // a backend — the same demo-mode behavior the app has always had.
 
 import { currentUserId, getSupabase } from "./supabase/client";
-import { DEMO_GAMES, DEMO_QUESTIONS, DEMO_CONCEPTS } from "./demo-data";
-import type { Game, Question, Concept } from "@/types";
+import { DEMO_GAMES, DEMO_QUESTIONS } from "./demo-data";
+import type { Game, Question } from "@/types";
 import type { GeneratedConcept, GeneratedQuestion } from "./generation-types";
 
 /**
@@ -95,13 +95,22 @@ function mapQuestion(row: QuestionRow): Question {
 
 // ---------- games ----------
 
-export async function listGames(): Promise<Game[]> {
+/**
+ * The teacher's games, newest activity first.
+ *
+ * Archived games are hidden unless asked for. Archiving is how a game is
+ * "deleted" (DB_AUDIT F7) — a teacher is one misclick away from losing a
+ * unit's worth of questions, so nothing is actually destroyed, and the
+ * sessions and answers behind it survive for the gradebook.
+ */
+export async function listGames(
+  opts: { includeArchived?: boolean } = {}
+): Promise<Game[]> {
   const sb = getSupabase();
   if (!sb) return DEMO_GAMES;
-  const { data, error } = await sb
-    .from("games")
-    .select("*, questions(count)")
-    .order("updated_at", { ascending: false });
+  let query = sb.from("games").select("*, questions(count)");
+  if (!opts.includeArchived) query = query.neq("status", "archived");
+  const { data, error } = await query.order("updated_at", { ascending: false });
   if (error) throw error;
   return (data as GameRow[]).map(mapGame);
 }
@@ -116,45 +125,6 @@ export async function getGame(id: string): Promise<Game | null> {
     .maybeSingle();
   if (error) throw error;
   return data ? mapGame(data as GameRow) : null;
-}
-
-export async function createGame(input: {
-  title: string;
-  description?: string;
-  conceptTags?: string[];
-  mode?: Game["mode"];
-}): Promise<Game> {
-  const sb = getSupabase();
-  if (!sb) {
-    // demo mode: not persisted
-    const now = new Date().toISOString();
-    return {
-      id: `demo-${Date.now()}`,
-      teacherId: "demo-teacher",
-      title: input.title,
-      description: input.description,
-      status: "draft",
-      mode: input.mode ?? "both",
-      questionCount: 0,
-      conceptTags: input.conceptTags ?? [],
-      createdAt: now,
-      updatedAt: now,
-      playCount: 0,
-    };
-  }
-  const { data, error } = await sb
-    .from("games")
-    .insert({
-      teacher_id: await requireTeacherId(),
-      title: input.title,
-      description: input.description ?? null,
-      concept_tags: input.conceptTags ?? [],
-      mode: input.mode ?? "both",
-    })
-    .select()
-    .single();
-  if (error) throw error;
-  return mapGame(data as GameRow);
 }
 
 export async function updateGame(
@@ -176,11 +146,20 @@ export async function updateGame(
   if (error) throw error;
 }
 
-export async function removeGame(id: string): Promise<void> {
-  const sb = getSupabase();
-  if (!sb) return;
-  const { error } = await sb.from("games").delete().eq("id", id);
-  if (error) throw error;
+/**
+ * The delete action, implemented as a soft delete (DB_AUDIT F7).
+ *
+ * The game leaves the default list but nothing is destroyed: its questions,
+ * past sessions and every answer students gave stay exactly where they are.
+ * There is no hard delete anywhere in the app, on purpose.
+ */
+export async function archiveGame(id: string): Promise<void> {
+  await updateGame(id, { status: "archived" });
+}
+
+/** Undo for {@link archiveGame}. Back to 'ready' rather than whatever it was. */
+export async function restoreGame(id: string): Promise<void> {
+  await updateGame(id, { status: "ready" });
 }
 
 // ---------- questions ----------
@@ -197,53 +176,7 @@ export async function listQuestionsByGame(gameId: string): Promise<Question[]> {
   return (data as QuestionRow[]).map(mapQuestion);
 }
 
-export async function bulkCreateQuestions(
-  gameId: string,
-  questions: Omit<Question, "id" | "gameId">[]
-): Promise<void> {
-  const sb = getSupabase();
-  if (!sb) return;
-  const { error } = await sb.from("questions").insert(
-    questions.map((q, i) => ({
-      game_id: gameId,
-      concept_id: q.conceptId ?? null,
-      type: q.type,
-      question_text: q.questionText,
-      correct_answer: q.correctAnswer,
-      distractors: q.distractors,
-      concept_tag: q.conceptTag ?? null,
-      difficulty: q.difficulty,
-      time_limit: q.timeLimit,
-      points: q.points,
-      order: q.order ?? i,
-    }))
-  );
-  if (error) throw error;
-}
 
-export async function updateQuestion(
-  id: string,
-  patch: Partial<Omit<Question, "id" | "gameId">>
-): Promise<void> {
-  const sb = getSupabase();
-  if (!sb) return;
-  const { error } = await sb
-    .from("questions")
-    .update({
-      ...(patch.questionText !== undefined && { question_text: patch.questionText }),
-      ...(patch.correctAnswer !== undefined && { correct_answer: patch.correctAnswer }),
-      ...(patch.distractors !== undefined && { distractors: patch.distractors }),
-      ...(patch.difficulty !== undefined && { difficulty: patch.difficulty }),
-      ...(patch.timeLimit !== undefined && { time_limit: patch.timeLimit }),
-      ...(patch.points !== undefined && { points: patch.points }),
-      ...(patch.type !== undefined && { type: patch.type }),
-      ...(patch.order !== undefined && { order: patch.order }),
-      ...(patch.conceptTag !== undefined && { concept_tag: patch.conceptTag }),
-      ...(patch.conceptId !== undefined && { concept_id: patch.conceptId }),
-    })
-    .eq("id", id);
-  if (error) throw error;
-}
 
 /** Temp id prefix for questions added in the editor but not yet saved. */
 export const NEW_QUESTION_PREFIX = "new:";
@@ -322,12 +255,6 @@ export async function saveQuestions(
   return listQuestionsByGame(gameId);
 }
 
-export async function removeQuestion(id: string): Promise<void> {
-  const sb = getSupabase();
-  if (!sb) return;
-  const { error } = await sb.from("questions").delete().eq("id", id);
-  if (error) throw error;
-}
 
 // ---------- create game (full save) ----------
 
@@ -809,41 +736,7 @@ function bucketScores(scores: number[]): { range: string; count: number }[] {
 
 // ---------- concepts ----------
 
-export async function listConceptsByGame(gameId: string): Promise<Concept[]> {
-  const sb = getSupabase();
-  if (!sb) return DEMO_CONCEPTS.filter((c) => c.gameId === gameId);
-  const { data, error } = await sb
-    .from("concepts")
-    .select("*")
-    .eq("game_id", gameId);
-  if (error) throw error;
-  return (data ?? []).map((row) => ({
-    id: row.id,
-    gameId: row.game_id,
-    term: row.term,
-    definition: row.definition,
-    tags: row.tags ?? [],
-    examples: row.examples ?? [],
-  }));
-}
 
-export async function bulkCreateConcepts(
-  gameId: string,
-  concepts: Omit<Concept, "id" | "gameId">[]
-): Promise<void> {
-  const sb = getSupabase();
-  if (!sb) return;
-  const { error } = await sb.from("concepts").insert(
-    concepts.map((c) => ({
-      game_id: gameId,
-      term: c.term,
-      definition: c.definition,
-      tags: c.tags ?? [],
-      examples: c.examples ?? [],
-    }))
-  );
-  if (error) throw error;
-}
 
 // ---------- sharing ----------
 // A share code is a capability: whoever holds it can look the game up and take

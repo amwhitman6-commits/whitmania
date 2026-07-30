@@ -17,10 +17,10 @@ import { useEffect, useState } from "react";
 
 const statusColors: Record<string, string> = {
   draft: "border border-rule bg-fill text-muted",
-  review: "border border-gold/50 bg-gold/18 text-ink",
-  ready: "border border-leaf/40 bg-leaf/12 text-ink",
-  live: "border border-brick/40 bg-brick/10 text-ink",
-  completed: "border border-sky/40 bg-sky/12 text-ink",
+  review: "border border-marigold/50 bg-marigold/18 text-ink",
+  ready: "border border-grass/40 bg-grass/12 text-ink",
+  live: "border border-tomato/40 bg-tomato/10 text-ink",
+  completed: "border border-cobalt/40 bg-cobalt/12 text-ink",
 };
 
 export default function DashboardPage() {
@@ -37,29 +37,29 @@ export default function DashboardPage() {
       label: "Active Games",
       value: stats ? stats.activeGames : "—",
       icon: Gamepad2,
-      color: "text-leaf-deep",
-      bgColor: "bg-leaf/12",
+      color: "text-grass",
+      bgColor: "bg-grass/12",
     },
     {
       label: "Total Students",
       value: stats ? stats.totalStudents : "—",
       icon: Users,
-      color: "text-sky-deep",
-      bgColor: "bg-sky/12",
+      color: "text-cobalt",
+      bgColor: "bg-cobalt/12",
     },
     {
       label: "Avg Accuracy",
       value: stats?.avgAccuracy != null ? `${stats.avgAccuracy}%` : "—",
       icon: Target,
-      color: "text-sky-deep",
-      bgColor: "bg-sky/12",
+      color: "text-teal",
+      bgColor: "bg-teal/15",
     },
     {
       label: "Games Played",
       value: stats ? stats.gamesPlayed : "—",
       icon: TrendingUp,
       color: "text-ink",
-      bgColor: "bg-gold/18",
+      bgColor: "bg-marigold/25",
     },
   ];
 
@@ -70,14 +70,14 @@ export default function DashboardPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Welcome back! 👋</h1>
+          <h1 className="font-display text-2xl font-bold">Welcome back! 👋</h1>
           <p className="text-muted text-sm mt-1">
             Here&apos;s what&apos;s happening with your games.
           </p>
         </div>
         <Link
           href="/dashboard/games/new"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-leaf-deep text-on-leaf font-semibold text-sm hover:bg-leaf-hover transition-all"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-grass text-on-grass font-semibold text-sm hover:bg-grass-hover transition-all"
         >
           <Plus className="w-4 h-4" />
           Create Game
@@ -109,10 +109,10 @@ export default function DashboardPage() {
         {/* Recent Games */}
         <div className="lg:col-span-2 bg-card border border-rule rounded-md">
           <div className="flex items-center justify-between p-5 border-b border-rule">
-            <h2 className="font-semibold">Recent Games</h2>
+            <h2 className="font-display font-semibold">Recent Games</h2>
             <Link
               href="/dashboard/games"
-              className="text-xs text-leaf-deep hover:underline flex items-center gap-1"
+              className="text-xs text-grass hover:underline flex items-center gap-1"
             >
               View all <ArrowRight className="w-3 h-3" />
             </Link>
@@ -168,14 +168,14 @@ export default function DashboardPage() {
         {/* Quick Actions */}
         <div className="space-y-4">
           <div className="bg-card border border-rule rounded-md p-5">
-            <h2 className="font-semibold mb-4">Quick Actions</h2>
+            <h2 className="font-display font-semibold mb-4">Quick Actions</h2>
             <div className="space-y-3">
               <Link
                 href="/dashboard/games/new"
                 className="flex items-center gap-3 p-3 rounded-md bg-fill hover:bg-fill transition-colors"
               >
-                <div className="w-9 h-9 rounded-md bg-leaf/12 flex items-center justify-center">
-                  <Plus className="w-4 h-4 text-leaf-deep" />
+                <div className="w-9 h-9 rounded-md bg-grass/12 flex items-center justify-center">
+                  <Plus className="w-4 h-4 text-grass" />
                 </div>
                 <div>
                   <p className="text-sm font-medium">New Game</p>
@@ -188,8 +188,8 @@ export default function DashboardPage() {
                   href={`/dashboard/games/${recentGames[0].id}/live`}
                   className="flex items-center gap-3 p-3 rounded-md bg-fill hover:bg-fill transition-colors"
                 >
-                  <div className="w-9 h-9 rounded-md bg-sky/12 flex items-center justify-center">
-                    <PlayCircle className="w-4 h-4 text-sky-deep" />
+                  <div className="w-9 h-9 rounded-md bg-cobalt/12 flex items-center justify-center">
+                    <PlayCircle className="w-4 h-4 text-cobalt" />
                   </div>
                   <div>
                     <p className="text-sm font-medium">Host Live Game</p>
@@ -199,7 +199,7 @@ export default function DashboardPage() {
               )}
 
               <div className="flex items-center gap-3 p-3 rounded-md bg-fill">
-                <div className="w-9 h-9 rounded-md bg-gold/18 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-md bg-marigold/18 flex items-center justify-center">
                   <Clock className="w-4 h-4 text-ink" />
                 </div>
                 <div>
@@ -212,7 +212,7 @@ export default function DashboardPage() {
 
           {/* Top Concepts Needing Review */}
           <div className="bg-card border border-rule rounded-md p-5">
-            <h2 className="font-semibold mb-4">Concepts to Reteach</h2>
+            <h2 className="font-display font-semibold mb-4">Concepts to Reteach</h2>
             {!stats || stats.conceptsToReteach.length === 0 ? (
               <p className="text-sm text-muted">
                 No data yet — insights appear after students play.
@@ -232,10 +232,10 @@ export default function DashboardPage() {
                               width: `${concept.accuracy}%`,
                               backgroundColor:
                                 concept.accuracy < 60
-                                  ? "var(--brick)"
+                                  ? "var(--tomato)"
                                   : concept.accuracy < 75
-                                  ? "var(--gold)"
-                                  : "var(--leaf)",
+                                  ? "var(--marigold)"
+                                  : "var(--grass)",
                             }}
                           />
                         </div>

@@ -77,9 +77,9 @@ export function ShareGame({ gameId }: { gameId: string }) {
   if (loading) return null;
 
   return (
-    <div className="border border-rule bg-card p-5">
-      <h3 className="mb-1 flex items-center gap-2 font-semibold text-ink">
-        <Share2 className="h-4 w-4 text-leaf-deep" aria-hidden />
+    <div className="border border-rule bg-card p-5 rounded-lg">
+      <h3 className="font-display mb-1 flex items-center gap-2 font-semibold text-ink">
+        <Share2 className="h-4 w-4 text-grass" aria-hidden />
         Share this game
       </h3>
 
@@ -112,7 +112,7 @@ export function ShareGame({ gameId }: { gameId: string }) {
 
           <label className="label-key mb-1.5 block text-muted">Share code</label>
           <div className="mb-4 flex items-center gap-2">
-            <code className="figures flex-1 border border-rule bg-fill px-3 py-2 text-lg font-bold tracking-[0.2em] text-ink">
+            <code className="figures flex-1 border border-rule bg-fill px-3 py-2 text-lg font-bold tracking-[0.2em] text-ink rounded-sm">
               {code}
             </code>
             <Button
@@ -122,7 +122,7 @@ export function ShareGame({ gameId }: { gameId: string }) {
               aria-label="Copy share code"
             >
               {copied === "code" ? (
-                <Check className="h-4 w-4 text-leaf-deep" aria-hidden />
+                <Check className="h-4 w-4 text-grass" aria-hidden />
               ) : (
                 <Copy className="h-4 w-4" aria-hidden />
               )}
@@ -135,7 +135,7 @@ export function ShareGame({ gameId }: { gameId: string }) {
               readOnly
               value={link}
               onFocus={(e) => e.currentTarget.select()}
-              className="w-full min-w-0 flex-1 border border-rule bg-fill px-3 py-2 text-sm text-muted outline-none"
+              className="w-full min-w-0 flex-1 border border-rule bg-fill px-3 py-2 text-sm text-muted outline-none rounded-sm"
             />
             <Button
               variant="outline"
@@ -144,7 +144,7 @@ export function ShareGame({ gameId }: { gameId: string }) {
               aria-label="Copy share link"
             >
               {copied === "link" ? (
-                <Check className="h-4 w-4 text-leaf-deep" aria-hidden />
+                <Check className="h-4 w-4 text-grass" aria-hidden />
               ) : (
                 <Copy className="h-4 w-4" aria-hidden />
               )}
@@ -163,7 +163,7 @@ export function ShareGame({ gameId }: { gameId: string }) {
       )}
 
       {error && (
-        <p className="mt-3 border border-brick/40 bg-brick/10 px-3 py-2 text-xs text-ink">
+        <p className="mt-3 border border-tomato/40 bg-tomato/10 px-3 py-2 text-xs text-ink rounded-sm">
           {error}
         </p>
       )}

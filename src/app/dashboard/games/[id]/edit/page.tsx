@@ -81,7 +81,7 @@ export default function EditQuestionsPage() {
       distractors: ["", "", ""],
       difficulty: "medium",
       timeLimit: 15,
-      points: 100,
+      points: 1000,
       order: questions.length,
     };
     setQuestions((prev) => [...prev, newQ]);
@@ -118,13 +118,13 @@ export default function EditQuestionsPage() {
   if (!game) {
     return (
       <div className="p-6 lg:p-8 max-w-4xl mx-auto text-center py-20">
-        <h1 className="text-xl font-bold mb-2">Game not found</h1>
+        <h1 className="font-display text-xl font-bold mb-2">Game not found</h1>
         <p className="text-muted text-sm mb-6">
           {error ?? "This game may have been deleted."}
         </p>
         <Link
           href="/dashboard/games"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-leaf-deep text-on-leaf font-semibold text-sm"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-grass text-on-grass font-semibold text-sm"
         >
           Back to My Games
         </Link>
@@ -144,12 +144,12 @@ export default function EditQuestionsPage() {
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div className="min-w-0">
-            <h1 className="text-2xl font-bold">Edit Questions</h1>
+            <h1 className="font-display text-2xl font-bold">Edit Questions</h1>
             <p className="text-muted text-sm mt-0.5 truncate">
               {game.title} · {questions.length} question{questions.length === 1 ? "" : "s"}
               {dirty && (
-                <span className="ml-1.5 inline-flex items-center gap-1.5 border border-gold/50 bg-gold/18 px-1.5 py-0.5 text-xs font-semibold text-ink">
-                  <span className="size-1.5 rounded-full bg-gold" aria-hidden />
+                <span className="ml-1.5 inline-flex items-center gap-1.5 border border-marigold/50 bg-marigold/18 px-1.5 py-0.5 text-xs font-semibold text-ink rounded-sm">
+                  <span className="size-1.5 rounded-full bg-marigold" aria-hidden />
                   unsaved changes
                 </span>
               )}
@@ -167,7 +167,7 @@ export default function EditQuestionsPage() {
           <button
             onClick={handleSave}
             disabled={saving || !dirty}
-            className="flex items-center gap-2 px-5 py-2 rounded-md bg-leaf-deep text-on-leaf font-semibold text-sm hover:bg-leaf-hover transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-5 py-2 rounded-md bg-grass text-on-grass font-semibold text-sm hover:bg-grass-hover transition-all disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {saving ? (
               <>
@@ -190,8 +190,8 @@ export default function EditQuestionsPage() {
       </div>
 
       {error && (
-        <div className="mb-6 flex items-start gap-3 bg-brick/10 border border-brick/40 rounded-md p-4">
-          <AlertTriangle className="w-5 h-5 text-brick-deep shrink-0 mt-0.5" />
+        <div className="mb-6 flex items-start gap-3 bg-tomato/10 border border-tomato/40 rounded-md p-4">
+          <AlertTriangle className="w-5 h-5 text-tomato shrink-0 mt-0.5" />
           <p className="text-sm text-muted">{error}</p>
         </div>
       )}
@@ -204,7 +204,7 @@ export default function EditQuestionsPage() {
           </p>
           <button
             onClick={addQuestion}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-leaf-deep text-on-leaf font-semibold text-sm"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-grass text-on-grass font-semibold text-sm"
           >
             <Plus className="w-4 h-4" />
             Add the first question
@@ -233,16 +233,16 @@ export default function EditQuestionsPage() {
                 <span
                   className={`px-2 py-0.5 rounded-md text-xs font-medium shrink-0 ${
                     q.difficulty === "easy"
-                      ? "border border-leaf/40 bg-leaf/12 text-ink"
+                      ? "border border-grass/40 bg-grass/12 text-ink"
                       : q.difficulty === "medium"
-                      ? "border border-gold/50 bg-gold/18 text-ink"
-                      : "border border-brick/40 bg-brick/10 text-ink"
+                      ? "border border-marigold/50 bg-marigold/18 text-ink"
+                      : "border border-tomato/40 bg-tomato/10 text-ink"
                   }`}
                 >
                   {q.difficulty}
                 </span>
                 <button
-                  className="p-1 rounded-md hover:bg-fill text-muted hover:text-brick-deep shrink-0"
+                  className="p-1 rounded-md hover:bg-fill text-muted hover:text-tomato shrink-0"
                   onClick={(e) => {
                     e.stopPropagation();
                     deleteQuestion(q.id);
@@ -268,20 +268,20 @@ export default function EditQuestionsPage() {
                       value={q.questionText}
                       onChange={(e) => updateQuestion(q.id, { questionText: e.target.value })}
                       rows={2}
-                      className="w-full px-3 py-2.5 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-leaf/40 resize-none"
+                      className="w-full px-3 py-2.5 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-grass/40 resize-none"
                     />
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="text-xs font-medium text-leaf-deep mb-1.5 block">
+                      <label className="text-xs font-medium text-grass mb-1.5 block">
                         ✓ Correct Answer
                       </label>
                       <input
                         type="text"
                         value={q.correctAnswer}
                         onChange={(e) => updateQuestion(q.id, { correctAnswer: e.target.value })}
-                        className="w-full px-3 py-2.5 rounded-md bg-card border border-leaf/40 text-sm focus:outline-none focus:border-leaf/40"
+                        className="w-full px-3 py-2.5 rounded-md bg-card border border-grass/40 text-sm focus:outline-none focus:border-grass/40"
                       />
                     </div>
                     {q.type === "multiple_choice" &&
@@ -298,7 +298,7 @@ export default function EditQuestionsPage() {
                               next[di] = e.target.value;
                               updateQuestion(q.id, { distractors: next });
                             }}
-                            className="w-full px-3 py-2.5 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-leaf/40"
+                            className="w-full px-3 py-2.5 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-grass/40"
                           />
                         </div>
                       ))}
@@ -314,7 +314,7 @@ export default function EditQuestionsPage() {
                         onChange={(e) =>
                           updateQuestion(q.id, { type: e.target.value as Question["type"] })
                         }
-                        className="px-3 py-2 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-leaf/40"
+                        className="px-3 py-2 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-grass/40"
                       >
                         <option value="multiple_choice">Multiple choice</option>
                         <option value="short_answer">Short answer (typed)</option>
@@ -331,7 +331,7 @@ export default function EditQuestionsPage() {
                             difficulty: e.target.value as Question["difficulty"],
                           })
                         }
-                        className="px-3 py-2 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-leaf/40"
+                        className="px-3 py-2 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-grass/40"
                       >
                         <option value="easy">Easy</option>
                         <option value="medium">Medium</option>
@@ -350,7 +350,7 @@ export default function EditQuestionsPage() {
                         onChange={(e) =>
                           updateQuestion(q.id, { timeLimit: parseInt(e.target.value) || 15 })
                         }
-                        className="w-24 px-3 py-2 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-leaf/40"
+                        className="w-24 px-3 py-2 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-grass/40"
                       />
                     </div>
                     <div>
@@ -361,7 +361,7 @@ export default function EditQuestionsPage() {
                         type="text"
                         value={q.conceptTag || ""}
                         onChange={(e) => updateQuestion(q.id, { conceptTag: e.target.value })}
-                        className="w-40 px-3 py-2 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-leaf/40"
+                        className="w-40 px-3 py-2 rounded-md bg-card border border-rule text-sm focus:outline-none focus:border-grass/40"
                       />
                     </div>
                   </div>
@@ -375,7 +375,7 @@ export default function EditQuestionsPage() {
       {questions.length > 0 && (
         <button
           onClick={addQuestion}
-          className="w-full mt-4 p-4 rounded-md border-2 border-dashed border-rule text-muted hover:border-leaf/40 hover:text-leaf-deep transition-colors text-sm font-medium flex items-center justify-center gap-2"
+          className="w-full mt-4 p-4 rounded-md border-2 border-dashed border-rule text-muted hover:border-grass/40 hover:text-grass transition-colors text-sm font-medium flex items-center justify-center gap-2"
         >
           <Plus className="w-4 h-4" />
           Add Question

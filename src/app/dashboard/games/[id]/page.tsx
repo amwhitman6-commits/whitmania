@@ -17,6 +17,7 @@ import { getGame, listQuestionsByGame, getGameAnalytics, GameAnalytics } from "@
 import type { Game, Question } from "@/types";
 import { ShareGame } from "@/components/share-game";
 import { useEffect, useState } from "react";
+import { conceptPaint } from "@/lib/utils";
 
 export default function GameDetailPage() {
   const params = useParams<{ id: string }>();
@@ -64,13 +65,13 @@ export default function GameDetailPage() {
   if (error || !game) {
     return (
       <div className="p-6 lg:p-8 max-w-5xl mx-auto text-center py-20">
-        <h1 className="text-xl font-bold mb-2">Game not found</h1>
+        <h1 className="font-display text-xl font-bold mb-2">Game not found</h1>
         <p className="text-muted text-sm mb-6">
           {error ?? "This game may have been deleted."}
         </p>
         <Link
           href="/dashboard/games"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-leaf-deep text-on-leaf font-semibold text-sm"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-grass text-on-grass font-semibold text-sm"
         >
           Back to My Games
         </Link>
@@ -92,8 +93,8 @@ export default function GameDetailPage() {
         </Link>
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-1">
-            <h1 className="text-2xl font-bold">{game.title}</h1>
-            <span className="px-2.5 py-1 rounded-md text-xs font-medium bg-leaf/12 text-ink">
+            <h1 className="font-display text-2xl font-bold">{game.title}</h1>
+            <span className="px-2.5 py-1 rounded-md text-xs font-medium bg-grass/12 text-ink">
               {game.status}
             </span>
           </div>
@@ -107,12 +108,12 @@ export default function GameDetailPage() {
       <div className="flex flex-wrap gap-3">
         <Link
           href={`/dashboard/games/${game.id}/live`}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-md bg-leaf-deep text-on-leaf font-semibold text-sm hover:bg-leaf-hover transition-all"
+          className="flex items-center gap-2 px-5 py-2.5 rounded-md bg-grass text-on-grass font-semibold text-sm hover:bg-grass-hover transition-all"
         >
           <PlayCircle className="w-4 h-4" />
           Host Live Game
         </Link>
-        <button className="flex items-center gap-2 px-5 py-2.5 rounded-md bg-sky/12 text-ink font-semibold text-sm border border-sky/40 hover:bg-sky/12 transition-all">
+        <button className="flex items-center gap-2 px-5 py-2.5 rounded-md bg-cobalt/12 text-ink font-semibold text-sm border border-cobalt/40 hover:bg-cobalt/12 transition-all">
           <Send className="w-4 h-4" />
           Assign Async
         </button>
@@ -144,7 +145,7 @@ export default function GameDetailPage() {
 
         <div className="bg-card border border-rule rounded-md p-5">
           <div className="flex items-center gap-2 mb-2">
-            <Users className="w-4 h-4 text-sky-deep" />
+            <Users className="w-4 h-4 text-cobalt" />
             <p className="text-xs text-muted">Times Played</p>
           </div>
           <p className="text-2xl font-bold">{game.playCount}</p>
@@ -152,7 +153,7 @@ export default function GameDetailPage() {
 
         <div className="bg-card border border-rule rounded-md p-5">
           <div className="flex items-center gap-2 mb-2">
-            <Target className="w-4 h-4 text-leaf-deep" />
+            <Target className="w-4 h-4 text-grass" />
             <p className="text-xs text-muted">Avg Accuracy</p>
           </div>
           <p className="text-2xl font-bold">
@@ -166,10 +167,10 @@ export default function GameDetailPage() {
         {/* Questions */}
         <div className="lg:col-span-3 bg-card border border-rule rounded-md">
           <div className="flex items-center justify-between p-5 border-b border-rule">
-            <h2 className="font-semibold">Questions</h2>
+            <h2 className="font-display font-semibold">Questions</h2>
             <Link
               href={`/dashboard/games/${game.id}/edit`}
-              className="text-xs text-leaf-deep hover:underline"
+              className="text-xs text-grass hover:underline"
             >
               Edit all →
             </Link>
@@ -193,7 +194,7 @@ export default function GameDetailPage() {
                               key={opt}
                               className={`text-xs px-2.5 py-1.5 rounded-md ${
                                 opt === q.correctAnswer
-                                  ? "bg-leaf/12 text-ink border border-leaf/40"
+                                  ? "bg-grass/12 text-ink border border-grass/40"
                                   : "bg-fill text-muted"
                               }`}
                             >
@@ -203,7 +204,7 @@ export default function GameDetailPage() {
                           ))}
                         </div>
                       ) : (
-                        <div className="text-xs px-2.5 py-1.5 rounded-md bg-leaf/12 text-ink border border-leaf/40 inline-block">
+                        <div className="text-xs px-2.5 py-1.5 rounded-md bg-grass/12 text-ink border border-grass/40 inline-block">
                           ✓ {q.correctAnswer}
                           <span className="text-muted ml-2">(typed answer)</span>
                         </div>
@@ -219,8 +220,8 @@ export default function GameDetailPage() {
         {/* Analytics Sidebar */}
         <div className="lg:col-span-2 space-y-4">
           <div className="bg-card border border-rule rounded-md p-5">
-            <h3 className="font-semibold mb-4 flex items-center gap-2">
-              <BarChart3 className="w-4 h-4 text-sky-deep" />
+            <h3 className="font-display font-semibold mb-4 flex items-center gap-2">
+              <BarChart3 className="w-4 h-4 text-cobalt" />
               Concept Accuracy
             </h3>
             {!hasPlayData ? (
@@ -247,7 +248,7 @@ export default function GameDetailPage() {
                         style={{
                           width: `${c.accuracy}%`,
                           backgroundColor:
-                            c.accuracy < 60 ? "var(--brick)" : c.accuracy < 75 ? "var(--gold)" : "var(--leaf)",
+                            c.accuracy < 60 ? "var(--tomato)" : c.accuracy < 75 ? "var(--marigold)" : "var(--grass)",
                         }}
                       />
                     </div>
@@ -258,8 +259,8 @@ export default function GameDetailPage() {
           </div>
 
           <div className="bg-card border border-rule rounded-md p-5">
-            <h3 className="font-semibold mb-4 flex items-center gap-2">
-              <Target className="w-4 h-4 text-brick-deep" />
+            <h3 className="font-display font-semibold mb-4 flex items-center gap-2">
+              <Target className="w-4 h-4 text-tomato" />
               Most Missed
             </h3>
             {!hasPlayData ? (
@@ -277,11 +278,11 @@ export default function GameDetailPage() {
                     <div className="flex items-center gap-2">
                       <div className="flex-1 h-1 bg-fill rounded-md overflow-hidden">
                         <div
-                          className="h-full bg-brick rounded-md"
+                          className="h-full bg-tomato rounded-md"
                           style={{ width: `${m.missRate}%` }}
                         />
                       </div>
-                      <span className="text-xs font-mono text-brick-deep">{m.missRate}% missed</span>
+                      <span className="text-xs font-mono text-tomato">{m.missRate}% missed</span>
                     </div>
                   </div>
                 ))}
@@ -291,12 +292,12 @@ export default function GameDetailPage() {
 
           {game.conceptTags.length > 0 && (
             <div className="bg-card border border-rule rounded-md p-5">
-              <h3 className="font-semibold mb-3">Concept Tags</h3>
+              <h3 className="font-display font-semibold mb-3">Concept Tags</h3>
               <div className="flex flex-wrap gap-2">
                 {game.conceptTags.map((tag) => (
                   <span
                     key={tag}
-                    className="px-3 py-1 rounded-md bg-sky/12 text-ink text-xs font-medium"
+                    className={`border px-3 py-1 rounded-md text-xs font-medium ${conceptPaint(tag)}`}
                   >
                     {tag}
                   </span>

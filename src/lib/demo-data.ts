@@ -8,6 +8,7 @@ import type {
   Powerup,
   StudyPlan,
 } from "@/types";
+import { getAvatarColor } from "@/lib/utils";
 
 // ============================================================
 // Demo Concepts - Narrative Writing Vocabulary
@@ -332,14 +333,14 @@ export const DEMO_GAMES: Game[] = [
 // ============================================================
 
 export const DEMO_PLAYERS: PlayerState[] = [
-  { studentId: "s1", displayName: "Cosmic Owl", score: 8750, accuracy: 91, streak: 4, correctCount: 10, totalAnswered: 11, powerups: [], rank: 1, avatarColor: "#6ee7b7" },
-  { studentId: "s2", displayName: "Thunder Fox", score: 7200, accuracy: 83, streak: 2, correctCount: 9, totalAnswered: 11, powerups: [], rank: 2, avatarColor: "#93c5fd" },
-  { studentId: "s3", displayName: "Neon Tiger", score: 6800, accuracy: 75, streak: 0, correctCount: 8, totalAnswered: 11, powerups: [], rank: 3, avatarColor: "#c084fc" },
-  { studentId: "s4", displayName: "Silver Hawk", score: 6100, accuracy: 75, streak: 1, correctCount: 8, totalAnswered: 11, powerups: [], rank: 4, avatarColor: "#fbbf24" },
-  { studentId: "s5", displayName: "Crystal Panda", score: 5500, accuracy: 66, streak: 0, correctCount: 7, totalAnswered: 11, powerups: [], rank: 5, avatarColor: "#f0abfc" },
-  { studentId: "s6", displayName: "Brave Dolphin", score: 4900, accuracy: 66, streak: 1, correctCount: 7, totalAnswered: 11, powerups: [], rank: 6, avatarColor: "#67e8f9" },
-  { studentId: "s7", displayName: "Swift Raven", score: 4200, accuracy: 58, streak: 0, correctCount: 6, totalAnswered: 11, powerups: [], rank: 7, avatarColor: "#fca5a5" },
-  { studentId: "s8", displayName: "Mystic Wolf", score: 3800, accuracy: 50, streak: 0, correctCount: 5, totalAnswered: 11, powerups: [], rank: 8, avatarColor: "#a3e635" },
+  { studentId: "s1", displayName: "Cosmic Owl", score: 8750, accuracy: 91, streak: 4, correctCount: 10, totalAnswered: 11, powerups: [], rank: 1, avatarColor: getAvatarColor(0) },
+  { studentId: "s2", displayName: "Thunder Fox", score: 7200, accuracy: 83, streak: 2, correctCount: 9, totalAnswered: 11, powerups: [], rank: 2, avatarColor: getAvatarColor(1) },
+  { studentId: "s3", displayName: "Neon Tiger", score: 6800, accuracy: 75, streak: 0, correctCount: 8, totalAnswered: 11, powerups: [], rank: 3, avatarColor: getAvatarColor(5) },
+  { studentId: "s4", displayName: "Silver Hawk", score: 6100, accuracy: 75, streak: 1, correctCount: 8, totalAnswered: 11, powerups: [], rank: 4, avatarColor: getAvatarColor(4) },
+  { studentId: "s5", displayName: "Crystal Panda", score: 5500, accuracy: 66, streak: 0, correctCount: 7, totalAnswered: 11, powerups: [], rank: 5, avatarColor: getAvatarColor(7) },
+  { studentId: "s6", displayName: "Brave Dolphin", score: 4900, accuracy: 66, streak: 1, correctCount: 7, totalAnswered: 11, powerups: [], rank: 6, avatarColor: getAvatarColor(3) },
+  { studentId: "s7", displayName: "Swift Raven", score: 4200, accuracy: 58, streak: 0, correctCount: 6, totalAnswered: 11, powerups: [], rank: 7, avatarColor: getAvatarColor(2) },
+  { studentId: "s8", displayName: "Mystic Wolf", score: 3800, accuracy: 50, streak: 0, correctCount: 5, totalAnswered: 11, powerups: [], rank: 8, avatarColor: getAvatarColor(6) },
 ];
 
 // ============================================================

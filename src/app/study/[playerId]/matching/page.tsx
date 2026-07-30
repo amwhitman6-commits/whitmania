@@ -76,7 +76,7 @@ export default function MatchingPage() {
   }
 
   if (error) return <Shell><p className="text-sm text-muted">{error}</p></Shell>;
-  if (!ready) return <Shell><Loader2 className="w-6 h-6 animate-spin text-leaf" /></Shell>;
+  if (!ready) return <Shell><Loader2 className="w-6 h-6 animate-spin text-grass" /></Shell>;
   if (pairs.length < 2)
     return (
       <Shell>
@@ -99,7 +99,7 @@ export default function MatchingPage() {
 
         {done ? (
           <div className="text-center py-16">
-            <CheckCircle2 className="w-9 h-9 text-leaf mx-auto mb-3" />
+            <CheckCircle2 className="w-9 h-9 text-grass mx-auto mb-3" />
             <p className="font-display text-2xl mb-1">All matched</p>
             <p className="text-sm text-muted mb-6">
               {misses === 0 ? "Perfect — no wrong tries." : `${misses} wrong ${misses === 1 ? "try" : "tries"}.`}
@@ -114,7 +114,7 @@ export default function MatchingPage() {
               </button>
               <Link
                 href={`/study/${playerId}`}
-                className="px-4 py-2 rounded-md bg-leaf text-on-leaf font-medium text-sm hover:bg-leaf-hover"
+                className="px-4 py-2 rounded-md bg-grass text-on-grass font-medium text-sm hover:bg-grass-hover"
               >
                 Back to study plan
               </Link>
@@ -140,8 +140,8 @@ export default function MatchingPage() {
                         isSolved
                           ? "border-rule bg-fill text-muted line-through"
                           : isPicked
-                          ? "border-leaf bg-leaf/10"
-                          : "border-rule bg-card hover:border-leaf"
+                          ? "border-grass bg-grass/10"
+                          : "border-rule bg-card hover:border-grass"
                       }`}
                     >
                       {p.term}
@@ -166,8 +166,8 @@ export default function MatchingPage() {
                         isSolved
                           ? "border-rule bg-fill text-muted line-through"
                           : isWrong
-                          ? "border-brick bg-brick/10"
-                          : "border-rule bg-card enabled:hover:border-leaf disabled:opacity-60"
+                          ? "border-tomato bg-tomato/10"
+                          : "border-rule bg-card enabled:hover:border-grass disabled:opacity-60"
                       }`}
                     >
                       {p.definition}

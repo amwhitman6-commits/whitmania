@@ -5,11 +5,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { BookOpen, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { getSharedGame, importSharedGame, type SharedGamePreview } from "@/lib/db";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { conceptPaint } from "@/lib/utils";
 
 export default function SharedGamePage() {
   const params = useParams<{ code: string }>();
@@ -69,9 +70,8 @@ export default function SharedGamePage() {
   if (!game) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-paper px-4">
-        <div className="w-full max-w-md border border-rule bg-card">
+        <div className="w-full max-w-md border border-rule bg-card rounded-lg">
           <EmptyState
-            icon={BookOpen}
             title="That code doesn't match a game"
             description={
               isSupabaseConfigured
@@ -94,8 +94,8 @@ export default function SharedGamePage() {
       <div className="w-full max-w-lg">
         <p className="label-key mb-3 text-muted">Shared with you</p>
 
-        <div className="border border-rule bg-card p-6">
-          <h1 className="text-2xl font-bold text-ink">{game.title}</h1>
+        <div className="border border-rule bg-card p-6 rounded-lg">
+          <h1 className="font-display text-2xl font-bold text-ink">{game.title}</h1>
           <p className="mt-1 text-sm text-muted">from {game.ownerName}</p>
 
           {game.description && (
@@ -118,7 +118,7 @@ export default function SharedGamePage() {
               {game.conceptTags.map((tag) => (
                 <span
                   key={tag}
-                  className="border border-rule bg-fill px-2 py-0.5 text-xs text-muted"
+                  className={`border px-2 py-0.5 text-xs rounded-sm ${conceptPaint(tag)}`}
                 >
                   {tag}
                 </span>
@@ -145,7 +145,7 @@ export default function SharedGamePage() {
           </p>
 
           {error && (
-            <p className="mt-4 border border-brick/40 bg-brick/10 px-3 py-2 text-xs text-ink">
+            <p className="mt-4 border border-tomato/40 bg-tomato/10 px-3 py-2 text-xs text-ink rounded-sm">
               {error}
             </p>
           )}

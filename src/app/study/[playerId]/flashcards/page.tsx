@@ -72,7 +72,7 @@ export default function FlashcardsPage() {
   }, [go]);
 
   if (error) return <Shell><p className="text-sm text-muted">{error}</p></Shell>;
-  if (!plan) return <Shell><Loader2 className="w-6 h-6 animate-spin text-leaf" /></Shell>;
+  if (!plan) return <Shell><Loader2 className="w-6 h-6 animate-spin text-grass" /></Shell>;
   if (!cards.length)
     return (
       <Shell>
@@ -96,7 +96,7 @@ export default function FlashcardsPage() {
         {/* Card */}
         <button
           onClick={() => setFlipped((f) => !f)}
-          className="w-full min-h-64 p-8 rounded-md bg-card border border-rule hover:border-leaf transition-colors flex flex-col items-center justify-center text-center mb-4"
+          className="w-full min-h-64 p-8 rounded-md bg-card border border-rule hover:border-grass transition-colors flex flex-col items-center justify-center text-center mb-4"
         >
           <p className="text-xs uppercase tracking-[0.14em] font-[650] text-muted mb-4">
             {flipped ? "Answer" : "Term"}
@@ -123,7 +123,7 @@ export default function FlashcardsPage() {
           </button>
 
           {done && (
-            <span className="flex items-center gap-1.5 text-sm text-leaf-deep">
+            <span className="flex items-center gap-1.5 text-sm text-grass">
               <CheckCircle2 className="w-4 h-4" />
               Deck complete
             </span>
@@ -132,7 +132,7 @@ export default function FlashcardsPage() {
           <button
             onClick={() => go(1)}
             disabled={i >= cards.length - 1}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-md bg-leaf text-on-leaf font-medium text-sm disabled:opacity-40 hover:bg-leaf-hover"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-md bg-grass text-on-grass font-medium text-sm disabled:opacity-40 hover:bg-grass-hover"
           >
             Next
             <ArrowRight className="w-4 h-4" />

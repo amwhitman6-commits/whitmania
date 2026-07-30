@@ -41,14 +41,14 @@ export default function StudentDetailPage() {
   if (error)
     return (
       <Shell>
-        <AlertTriangle className="w-7 h-7 text-brick mx-auto mb-3" />
+        <AlertTriangle className="w-7 h-7 text-tomato mx-auto mb-3" />
         <p className="text-sm text-muted">{error}</p>
       </Shell>
     );
   if (!detail)
     return (
       <Shell>
-        <Loader2 className="w-6 h-6 animate-spin text-leaf mx-auto" />
+        <Loader2 className="w-6 h-6 animate-spin text-grass mx-auto" />
       </Shell>
     );
 
@@ -165,15 +165,15 @@ export default function StudentDetailPage() {
                   className="p-3 rounded-md bg-card border border-rule flex gap-3"
                 >
                   {a.isCorrect ? (
-                    <CheckCircle2 className="w-4 h-4 text-leaf-deep shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-grass shrink-0 mt-0.5" />
                   ) : (
-                    <XCircle className="w-4 h-4 text-brick-deep shrink-0 mt-0.5" />
+                    <XCircle className="w-4 h-4 text-tomato shrink-0 mt-0.5" />
                   )}
                   <div className="flex-1 min-w-0">
                     <p className="text-sm mb-1">{a.questionText}</p>
                     <p className="text-xs text-muted">
                       Answered{" "}
-                      <span className={a.isCorrect ? "text-leaf-deep" : "text-brick-deep"}>
+                      <span className={a.isCorrect ? "text-grass" : "text-tomato"}>
                         {a.selected || "(ran out of time)"}
                       </span>
                       {!a.isCorrect && <> · correct answer <strong>{a.correctAnswer}</strong></>}

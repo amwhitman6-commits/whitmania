@@ -72,12 +72,63 @@ export function calculateScore(
   };
 }
 
+/**
+ * Avatar paints, as token references rather than hexes.
+ *
+ * These used to be twelve hardcoded hexes rendered straight into inline styles
+ * — the one standing violation of the system's own "never hardcode a hex" rule,
+ * and the reason a lobby full of students looked like a different product from
+ * the rest of the app. The values now live beside every other colour in
+ * globals.css (`--avatar-0`…`--avatar-7`), drawn from the brand hues, and each
+ * one is checked to carry a white label at AA in both themes.
+ *
+ * Storing `var(--avatar-N)` rather than an index means the value is usable
+ * directly wherever it lands — an inline `backgroundColor`, an SVG `fill` — and
+ * it re-resolves when the teacher flips the theme, which a stored hex could not
+ * do. For a translucent wash of the same paint, use `avatarTint()` rather than
+ * concatenating alpha onto the string.
+ */
 export const AVATAR_COLORS = [
-  "#6ee7b7", "#67e8f9", "#93c5fd", "#c084fc",
-  "#f0abfc", "#fbbf24", "#fca5a5", "#fb923c",
-  "#a3e635", "#5eead4", "#818cf8", "#e879f9",
+  "var(--avatar-0)",
+  "var(--avatar-1)",
+  "var(--avatar-2)",
+  "var(--avatar-3)",
+  "var(--avatar-4)",
+  "var(--avatar-5)",
+  "var(--avatar-6)",
+  "var(--avatar-7)",
 ];
 
 export function getAvatarColor(index: number): string {
   return AVATAR_COLORS[index % AVATAR_COLORS.length];
+}
+
+/** A wash of an avatar's own paint — for chip fills and hairlines. */
+export function avatarTint(color: string, percent: number): string {
+  return `color-mix(in oklab, ${color} ${percent}%, transparent)`;
+}
+
+/**
+ * Concept tags, painted by name.
+ *
+ * Category coding, which is one of the two jobs the softer hues are allowed
+ * (BRAND_GUIDE.md §5). Full class strings rather than interpolated fragments —
+ * Tailwind scans source text, so `bg-${hue}/15` would never emit any CSS.
+ *
+ * The same concept keeps the same paint everywhere it appears, because the hash
+ * is over the name rather than over its position in a list.
+ */
+const CONCEPT_PAINTS = [
+  "border-grass/40 bg-grass/15 text-ink",
+  "border-cobalt/40 bg-cobalt/15 text-ink",
+  "border-teal/40 bg-teal/15 text-ink",
+  "border-blossom/60 bg-blossom/25 text-ink",
+  "border-marigold/50 bg-marigold/25 text-ink",
+  "border-tomato/40 bg-tomato/12 text-ink",
+];
+
+export function conceptPaint(name: string): string {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) | 0;
+  return CONCEPT_PAINTS[Math.abs(h) % CONCEPT_PAINTS.length];
 }
