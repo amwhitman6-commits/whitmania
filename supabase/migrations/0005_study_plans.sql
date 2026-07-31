@@ -70,7 +70,7 @@ as $$
 declare
   pl players%rowtype;
   s  sessions%rowtype;
-  plan_id uuid;
+  v_plan_id uuid;
   weak text[];
   answered integer;
   correct  integer;
@@ -109,7 +109,7 @@ begin
     set weak_concepts = excluded.weak_concepts,
         mastery_score = excluded.mastery_score,
         game_id       = excluded.game_id
-  returning id into plan_id;
+  returning id into v_plan_id;
 
   -- ---------- retry quiz: exactly what they got wrong ----------
   -- Correct answers are deliberately withheld; this one is marked server-side.
@@ -152,14 +152,14 @@ begin
 
   -- Upsert payloads, but never clobber a student's existing progress.
   insert into study_activities (plan_id, mode, payload) values
-    (plan_id, 'retry_quiz', jsonb_build_object('questions', missed_q)),
-    (plan_id, 'flashcards', jsonb_build_object('cards', cards)),
-    (plan_id, 'matching',   jsonb_build_object('pairs', pairs))
+    (v_plan_id, 'retry_quiz', jsonb_build_object('questions', missed_q)),
+    (v_plan_id, 'flashcards', jsonb_build_object('cards', cards)),
+    (v_plan_id, 'matching',   jsonb_build_object('pairs', pairs))
   on conflict (plan_id, mode) do update
     set payload = excluded.payload, updated_at = now()
   where study_activities.status = 'pending';
 
-  return plan_id;
+  return v_plan_id;
 end;
 $$;
 

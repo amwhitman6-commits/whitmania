@@ -47,10 +47,15 @@ const OPTION_STYLES = [
 const playerKey = (sessionId: string) => `ma:player:${sessionId}`;
 const NAME_KEY = "ma:name";
 
+/**
+ * What this device sent, and for which question. It holds no verdict: whether
+ * the answer was right arrives from the server at the reveal, so a student
+ * can't learn their result early from their own screen.
+ */
 interface MyAnswer {
   questionId: string;
   selected: string;
-  result: SubmitResult | null;
+  rejected?: string;
 }
 
 export default function PlayGamePage() {
@@ -64,7 +69,13 @@ export default function PlayGamePage() {
   const [joining, setJoining] = useState(false);
   const [resolving, setResolving] = useState(true);
   const [myAnswer, setMyAnswer] = useState<MyAnswer | null>(null);
-  const [freeText, setFreeText] = useState("");
+
+  // Tagged with its question, so a new question starts with an empty box
+  // instead of the last question's typing still sitting in it.
+  const [typed, setTyped] = useState<{ qid: string | null; text: string }>({
+    qid: null,
+    text: "",
+  });
 
   const timeoutSubmittedRef = useRef<string | null>(null);
 
@@ -114,7 +125,9 @@ export default function PlayGamePage() {
         setResolving(false);
       } catch (err: unknown) {
         if (!cancelled) {
-          setLookupError(err instanceof Error ? err.message : "Couldn't reach the game.");
+          setLookupError(
+            err instanceof Error ? err.message : "Couldn't reach the game.",
+          );
           setResolving(false);
         }
       }
@@ -124,31 +137,37 @@ export default function PlayGamePage() {
     };
   }, [code]);
 
-  const { state, players, remaining, fraction, loading, error } = useLiveSession(
-    playerId ? sessionId : null
-  );
+  const { state, players, remaining, fraction, loading, error } =
+    useLiveSession(playerId ? sessionId : null);
 
   const me = players.find((p) => p.id === playerId) ?? null;
   const questionId = state?.questionId ?? null;
   const answeredThis = myAnswer?.questionId === questionId ? myAnswer : null;
+  const freeText = typed.qid === questionId ? typed.text : "";
 
   const send = useCallback(
     async (selected: string) => {
       if (!playerId || !questionId) return;
-      setMyAnswer({ questionId, selected, result: null });
+      setMyAnswer({ questionId, selected });
       try {
-        const result = await submitAnswer(playerId, questionId, selected);
-        setMyAnswer({ questionId, selected, result });
+        const result: SubmitResult = await submitAnswer(
+          playerId,
+          questionId,
+          selected,
+        );
+        if (!result.ok)
+          setMyAnswer({ questionId, selected, rejected: result.error });
       } catch {
-        setMyAnswer({ questionId, selected, result: { ok: false, error: "network" } });
+        setMyAnswer({ questionId, selected, rejected: "network" });
       }
     },
-    [playerId, questionId]
+    [playerId, questionId],
   );
 
   // Running out of time counts as a miss, the same as it did before — it keeps
   // the streak and the accuracy figures honest.
-  const expired = state?.phase === "question" && remaining === 0 && state.status !== "paused";
+  const expired =
+    state?.phase === "question" && remaining === 0 && state.status !== "paused";
   useEffect(() => {
     if (!expired || !questionId || answeredThis) return;
     if (timeoutSubmittedRef.current === questionId) return;
@@ -166,7 +185,9 @@ export default function PlayGamePage() {
       localStorage.setItem(NAME_KEY, player.displayName);
       setPlayerId(player.id);
     } catch (err: unknown) {
-      setLookupError(err instanceof Error ? err.message : "Couldn't join the game.");
+      setLookupError(
+        err instanceof Error ? err.message : "Couldn't join the game.",
+      );
     } finally {
       setJoining(false);
     }
@@ -180,7 +201,9 @@ export default function PlayGamePage() {
       <Shell>
         <div className="text-center max-w-sm">
           <AlertTriangle className="w-8 h-8 text-beacon mx-auto mb-4" />
-          <h2 className="font-display text-lg font-bold mb-2">Can&apos;t join that game</h2>
+          <h2 className="font-display text-lg font-bold mb-2">
+            Can&apos;t join that game
+          </h2>
           <p className="text-sm text-dim mb-6">{shown}</p>
           <Link href="/join" className="text-sm text-correct hover:underline">
             ← Try another code
@@ -203,7 +226,9 @@ export default function PlayGamePage() {
       <Shell>
         <div className="w-full max-w-sm">
           <p className="text-center text-sm text-dim mb-1">Joining game</p>
-          <p className="text-center text-2xl font-mono font-bold text-chalk mb-6">{code}</p>
+          <p className="text-center text-2xl font-mono font-bold text-chalk mb-6">
+            {code}
+          </p>
           <label className="block text-sm font-medium mb-2">Your name</label>
           <div className="flex gap-2 mb-2">
             <input
@@ -220,7 +245,9 @@ export default function PlayGamePage() {
               🎲
             </button>
           </div>
-          <p className="text-xs text-dim mb-4">Auto-generated safe display name</p>
+          <p className="text-xs text-dim mb-4">
+            Auto-generated safe display name
+          </p>
           <button
             onClick={handleJoin}
             disabled={joining}
@@ -245,7 +272,10 @@ export default function PlayGamePage() {
   const rank = me ? players.findIndex((p) => p.id === me.id) + 1 : 0;
 
   return (
-    <div className="min-h-screen flex flex-col bg-ground text-chalk" data-ground="dusk">
+    <div
+      className="min-h-screen flex flex-col bg-ground text-chalk"
+      data-ground="dusk"
+    >
       {/* Top bar */}
       <div className="h-14 border-b border-raised flex items-center justify-between px-4 bg-surface backdrop-blur-sm">
         <div className="flex items-center gap-2 min-w-0">
@@ -283,9 +313,12 @@ export default function PlayGamePage() {
             <div className="w-16 h-16 rounded-md bg-correct/15 flex items-center justify-center mx-auto mb-6 animate-pulse">
               <Turtle mood="waiting" className="w-24" />
             </div>
-            <h2 className="font-display text-xl font-bold mb-2">You&apos;re in!</h2>
+            <h2 className="font-display text-xl font-bold mb-2">
+              You&apos;re in!
+            </h2>
             <p className="text-dim text-sm mb-1">
-              Playing as <span className="text-chalk font-medium">{me?.displayName}</span>
+              Playing as{" "}
+              <span className="text-chalk font-medium">{me?.displayName}</span>
             </p>
             <p className="text-dim text-xs">
               Waiting for your teacher to start… ({players.length} here)
@@ -301,11 +334,13 @@ export default function PlayGamePage() {
                 <div className="flex items-center gap-2">
                   <Clock
                     className={`w-5 h-5 ${
-                      remaining <= 5 ? "text-missed animate-pulse" : "text-chalk"
+                      remaining <= 5
+                        ? "text-missed animate-pulse"
+                        : "text-chalk"
                     }`}
                   />
                   <span
-                    className={`text-xl font-mono font-bold tabular-nums ${
+                    className={`text-2xl font-mono font-bold tabular-nums ${
                       remaining <= 5 ? "text-missed" : "text-chalk"
                     }`}
                   >
@@ -327,20 +362,24 @@ export default function PlayGamePage() {
                     paused
                       ? "bg-beacon"
                       : remaining <= 5
-                      ? "bg-missed"
-                      : "bg-raised"
+                        ? "bg-missed"
+                        : "bg-raised"
                   }`}
                   style={{ width: `${fraction * 100}%` }}
                 />
               </div>
             </div>
 
-            <div className="bg-surface border border-raised rounded-md p-6 mb-5 text-center">
-              <h2 className="font-display text-lg font-bold leading-relaxed">{state.questionText}</h2>
+            <div className="bg-surface border border-raised rounded-md p-6 sm:p-7 mb-5 text-center">
+              {/* A phone held at arm's length, not a desktop. 24px floor, the
+                 same rule the projector question follows. */}
+              <h2 className="font-display text-2xl sm:text-3xl font-bold leading-snug">
+                {state.questionText}
+              </h2>
             </div>
 
             {state.options && state.options.length > 0 ? (
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {state.options.map((opt, i) => {
                   const picked = answeredThis?.selected === opt;
                   return (
@@ -352,13 +391,15 @@ export default function PlayGamePage() {
                          deliberately does NOT go green: this is "locked in",
                          not "right", and the student finds out which at the
                          reveal like everybody else. */
-                      className={`p-5 rounded-md border-2 flex items-center gap-3 font-medium text-sm text-left transition-all active:scale-[0.98] ${
+                      className={`p-5 sm:p-6 rounded-md border-2 flex items-center gap-3 font-semibold text-lg sm:text-xl text-left transition-all active:scale-[0.98] ${
                         OPTION_STYLES[i % OPTION_STYLES.length]
                       } ${
-                        picked ? "ring-4 ring-chalk ring-offset-2 ring-offset-ground" : ""
+                        picked
+                          ? "ring-4 ring-chalk ring-offset-2 ring-offset-ground"
+                          : ""
                       } ${answeredThis && !picked ? "opacity-40" : ""}`}
                     >
-                      <span className="w-6 h-6 rounded-md border-2 border-current flex items-center justify-center text-xs font-bold shrink-0">
+                      <span className="w-9 h-9 rounded-md border-2 border-current flex items-center justify-center text-base font-bold shrink-0">
                         {OPTION_LETTERS[i]}
                       </span>
                       <span className="flex-1">{opt}</span>
@@ -374,16 +415,20 @@ export default function PlayGamePage() {
                 <input
                   type="text"
                   value={answeredThis ? answeredThis.selected : freeText}
-                  onChange={(e) => setFreeText(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && freeText.trim() && send(freeText)}
+                  onChange={(e) =>
+                    setTyped({ qid: questionId, text: e.target.value })
+                  }
+                  onKeyDown={(e) =>
+                    e.key === "Enter" && freeText.trim() && send(freeText)
+                  }
                   disabled={!!answeredThis || paused}
                   placeholder="Type your answer"
-                  className="flex-1 px-4 py-3 rounded-md bg-raised border border-dim/30 text-sm focus:outline-none focus:border-correct/40 disabled:opacity-50"
+                  className="flex-1 px-4 py-4 rounded-md bg-raised border border-dim/30 text-lg focus:outline-none focus:border-correct/40 disabled:opacity-50"
                 />
                 <button
                   onClick={() => send(freeText)}
                   disabled={!!answeredThis || paused || !freeText.trim()}
-                  className="px-5 py-3 rounded-md bg-correct text-on-dusk font-bold text-sm disabled:opacity-40"
+                  className="px-6 py-4 rounded-md bg-correct text-on-dusk font-bold text-lg disabled:opacity-40"
                 >
                   Send
                 </button>
@@ -402,8 +447,11 @@ export default function PlayGamePage() {
         {state.phase === "reveal" && (
           <div className="text-center w-full max-w-md mx-auto">
             {(() => {
-              const correct = answeredThis?.result?.isCorrect ?? false;
-              const timedOut = !answeredThis || answeredThis.selected === "";
+              // The verdict comes from the server, and only now. Nothing on
+              // this device knew it while the timer was still running.
+              const correct = state.myAnswer?.isCorrect ?? false;
+              const timedOut =
+                !state.myAnswer || state.myAnswer.selectedAnswer === "";
               return (
                 <>
                   <div
@@ -418,25 +466,29 @@ export default function PlayGamePage() {
                     )}
                   </div>
                   <h2
-                    className={`text-2xl font-bold mb-2 ${
+                    className={`font-display text-3xl sm:text-4xl font-bold mb-2 ${
                       correct ? "text-correct" : "text-missed"
                     }`}
                   >
-                    {correct ? "Correct!" : timedOut ? "Out of time" : "Not quite"}
+                    {correct
+                      ? "Correct!"
+                      : timedOut
+                        ? "Out of time"
+                        : "Not quite"}
                   </h2>
                   {!correct && state.correctAnswer && (
-                    <p className="text-dim text-sm mb-3">
+                    <p className="text-dim text-base mb-3">
                       The answer was{" "}
                       <span className="text-correct font-medium">
                         {state.correctAnswer}
                       </span>
                     </p>
                   )}
-                  {!!answeredThis?.result?.pointsEarned && (
+                  {!!state.myAnswer?.pointsEarned && (
                     <div className="flex items-center justify-center gap-2 mb-2">
                       <Zap className="w-5 h-5 text-beacon" />
                       <span className="text-xl font-bold text-beacon tabular-nums">
-                        +{answeredThis.result.pointsEarned.toLocaleString()}
+                        +{state.myAnswer.pointsEarned.toLocaleString()}
                       </span>
                     </div>
                   )}
@@ -462,7 +514,9 @@ export default function PlayGamePage() {
         {state.phase === "finished" && (
           <div className="w-full max-w-md mx-auto text-center">
             <div className="text-5xl mb-4">🎯</div>
-            <h2 className="font-display text-2xl font-bold mb-1">Game complete!</h2>
+            <h2 className="font-display text-2xl font-bold mb-1">
+              Game complete!
+            </h2>
             {rank > 0 && (
               <p className="text-dim text-sm mb-6">
                 You finished #{rank} of {players.length}
@@ -470,7 +524,11 @@ export default function PlayGamePage() {
             )}
 
             <div className="flex items-center justify-center gap-6 mb-8">
-              <Stat label="Score" value={(me?.score ?? 0).toLocaleString()} tone="text-chalk" />
+              <Stat
+                label="Score"
+                value={(me?.score ?? 0).toLocaleString()}
+                tone="text-chalk"
+              />
               <div className="w-px h-10 bg-raised" />
               <Stat
                 label="Accuracy"
@@ -490,9 +548,12 @@ export default function PlayGamePage() {
             </div>
 
             <div className="bg-surface border border-raised rounded-md p-5 text-left mb-6">
-              <p className="text-sm font-medium mb-1">Best streak: {me?.bestStreak ?? 0}</p>
+              <p className="text-sm font-medium mb-1">
+                Best streak: {me?.bestStreak ?? 0}
+              </p>
               <p className="text-xs text-dim">
-                Your practice is built from the questions you missed in this game.
+                Your practice is built from the questions you missed in this
+                game.
               </p>
             </div>
 
@@ -519,16 +580,29 @@ export default function PlayGamePage() {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-ground p-4 text-chalk" data-ground="dusk">
+    <div
+      className="min-h-screen flex items-center justify-center bg-ground p-4 text-chalk"
+      data-ground="dusk"
+    >
       {children}
     </div>
   );
 }
 
-function Stat({ label, value, tone }: { label: string; value: string; tone: string }) {
+function Stat({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: string;
+  tone: string;
+}) {
   return (
     <div className="text-center">
-      <p className={`text-2xl font-bold font-mono tabular-nums ${tone}`}>{value}</p>
+      <p className={`text-2xl font-bold font-mono tabular-nums ${tone}`}>
+        {value}
+      </p>
       <p className="text-xs text-dim">{label}</p>
     </div>
   );

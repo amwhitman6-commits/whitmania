@@ -6,11 +6,16 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
-import { getSharedGame, importSharedGame, type SharedGamePreview } from "@/lib/db";
+import {
+  getSharedGame,
+  importSharedGame,
+  type SharedGamePreview,
+} from "@/lib/db";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { conceptPaint } from "@/lib/utils";
+import { PatternGround } from "@/components/ui/patterns";
 
 export default function SharedGamePage() {
   const params = useParams<{ code: string }>();
@@ -30,7 +35,9 @@ export default function SharedGamePage() {
       })
       .catch((e) => {
         if (!cancelled)
-          setError(e instanceof Error ? e.message : "Couldn't look up that code.");
+          setError(
+            e instanceof Error ? e.message : "Couldn't look up that code.",
+          );
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -52,7 +59,7 @@ export default function SharedGamePage() {
       setError(
         /signed in/i.test(message)
           ? "Sign in as a teacher first, then open this link again."
-          : message
+          : message,
       );
       setSaving(false);
     }
@@ -60,7 +67,8 @@ export default function SharedGamePage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center gap-3 bg-paper text-muted">
+      <div className="relative isolate flex min-h-screen items-center justify-center gap-3 bg-paper text-muted">
+        <PatternGround variant="dots" className="text-grass opacity-[0.05]" />
         <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
         <span className="text-sm">Looking up that code…</span>
       </div>
@@ -69,7 +77,8 @@ export default function SharedGamePage() {
 
   if (!game) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-paper px-4">
+      <div className="relative isolate flex min-h-screen items-center justify-center bg-paper px-4">
+        <PatternGround variant="dots" className="text-grass opacity-[0.05]" />
         <div className="w-full max-w-md border border-rule bg-card rounded-lg">
           <EmptyState
             title="That code doesn't match a game"
@@ -90,12 +99,15 @@ export default function SharedGamePage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-paper px-4 py-12">
+    <div className="relative isolate flex min-h-screen items-center justify-center bg-paper px-4 py-12">
+      <PatternGround variant="dots" className="text-grass opacity-[0.05]" />
       <div className="w-full max-w-lg">
         <p className="label-key mb-3 text-muted">Shared with you</p>
 
         <div className="border border-rule bg-card p-6 rounded-lg">
-          <h1 className="font-display text-2xl font-bold text-ink">{game.title}</h1>
+          <h1 className="font-display text-2xl font-bold text-ink">
+            {game.title}
+          </h1>
           <p className="mt-1 text-sm text-muted">from {game.ownerName}</p>
 
           {game.description && (
@@ -127,7 +139,12 @@ export default function SharedGamePage() {
           )}
 
           <div className="mt-6">
-            <Button onClick={save} disabled={saving} size="lg" className="w-full">
+            <Button
+              onClick={save}
+              disabled={saving}
+              size="lg"
+              className="w-full"
+            >
               {saving ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden />

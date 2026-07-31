@@ -53,6 +53,8 @@ export interface LiveState {
   options: string[] | null;
   /** Withheld by the server until the reveal phase. */
   correctAnswer: string | null;
+  /** This device's own result. Null until the reveal — see SubmitResult. */
+  myAnswer: MyAnswerResult | null;
   questionStartedAt: string | null;
   phaseStartedAt: string | null;
   pausedAt: string | null;
@@ -75,17 +77,28 @@ export interface LivePlayer {
   joinedAt: string;
 }
 
+/**
+ * Deliberately says nothing about whether the answer was right.
+ *
+ * The server holds the outcome until the whole class reaches the reveal — see
+ * migration 0006. Telling the device here would put the result one dev-tools
+ * panel away, and would light up the student's own score fifteen seconds early.
+ * The verdict arrives later, as `LiveState.myAnswer`.
+ */
 export interface SubmitResult {
   ok: boolean;
   error?: string;
   duplicate?: boolean;
-  isCorrect?: boolean;
-  pointsEarned?: number;
-  speedBonus?: number;
-  streakBonus?: number;
-  timeMs?: number;
-  score?: number;
-  streak?: number;
+  accepted?: boolean;
+}
+
+/** The caller's own result for the current question. Null until the reveal. */
+export interface MyAnswerResult {
+  selectedAnswer: string;
+  isCorrect: boolean;
+  pointsEarned: number;
+  speedBonus: number;
+  streakBonus: number;
 }
 
 type PlayerRow = {

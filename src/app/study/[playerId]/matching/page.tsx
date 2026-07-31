@@ -16,6 +16,7 @@ import {
   startActivity,
   type MatchPair,
 } from "@/lib/study";
+import { PatternGround } from "@/components/ui/patterns";
 
 export default function MatchingPage() {
   const { playerId } = useParams<{ playerId: string }>();
@@ -40,11 +41,19 @@ export default function MatchingPage() {
         setReady(true);
         void startActivity(a.id);
       })
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : "Couldn't load."));
+      .catch((e: unknown) =>
+        setError(e instanceof Error ? e.message : "Couldn't load."),
+      );
   }, [playerId]);
 
-  const terms = useMemo(() => seededShuffle(pairs, "terms:" + playerId), [pairs, playerId]);
-  const defs = useMemo(() => seededShuffle(pairs, "defs:" + playerId), [pairs, playerId]);
+  const terms = useMemo(
+    () => seededShuffle(pairs, "terms:" + playerId),
+    [pairs, playerId],
+  );
+  const defs = useMemo(
+    () => seededShuffle(pairs, "defs:" + playerId),
+    [pairs, playerId],
+  );
 
   const done = pairs.length > 0 && solved.size >= pairs.length;
 
@@ -75,20 +84,32 @@ export default function MatchingPage() {
     setMisses(0);
   }
 
-  if (error) return <Shell><p className="text-sm text-muted">{error}</p></Shell>;
-  if (!ready) return <Shell><Loader2 className="w-6 h-6 animate-spin text-grass" /></Shell>;
+  if (error)
+    return (
+      <Shell>
+        <p className="text-sm text-muted">{error}</p>
+      </Shell>
+    );
+  if (!ready)
+    return (
+      <Shell>
+        <Loader2 className="w-6 h-6 animate-spin text-grass" />
+      </Shell>
+    );
   if (pairs.length < 2)
     return (
       <Shell>
         <p className="text-sm text-muted mb-4">
-          This game doesn&apos;t have enough concept definitions to build a matching set.
+          This game doesn&apos;t have enough concept definitions to build a
+          matching set.
         </p>
         <Back playerId={playerId} />
       </Shell>
     );
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="relative isolate min-h-screen bg-paper text-ink">
+      <PatternGround variant="dots" className="text-grass opacity-[0.05]" />
       <div className="max-w-3xl mx-auto px-5 py-8">
         <div className="flex items-center justify-between mb-6">
           <Back playerId={playerId} />
@@ -102,7 +123,9 @@ export default function MatchingPage() {
             <CheckCircle2 className="w-9 h-9 text-grass mx-auto mb-3" />
             <p className="font-display text-2xl mb-1">All matched</p>
             <p className="text-sm text-muted mb-6">
-              {misses === 0 ? "Perfect — no wrong tries." : `${misses} wrong ${misses === 1 ? "try" : "tries"}.`}
+              {misses === 0
+                ? "Perfect — no wrong tries."
+                : `${misses} wrong ${misses === 1 ? "try" : "tries"}.`}
             </p>
             <div className="flex gap-2 justify-center">
               <button
@@ -123,11 +146,15 @@ export default function MatchingPage() {
         ) : (
           <>
             <p className="text-sm text-muted mb-5">
-              {pickedTerm ? "Now pick its definition." : "Pick a term to start."}
+              {pickedTerm
+                ? "Now pick its definition."
+                : "Pick a term to start."}
             </p>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <h2 className="text-xs uppercase tracking-[0.14em] font-[650] text-muted">Terms</h2>
+                <h2 className="text-xs uppercase tracking-[0.14em] font-[650] text-muted">
+                  Terms
+                </h2>
                 {terms.map((p) => {
                   const isSolved = solved.has(p.term);
                   const isPicked = pickedTerm === p.term;
@@ -140,8 +167,8 @@ export default function MatchingPage() {
                         isSolved
                           ? "border-rule bg-fill text-muted line-through"
                           : isPicked
-                          ? "border-grass bg-grass/10"
-                          : "border-rule bg-card hover:border-grass"
+                            ? "border-grass bg-grass/10"
+                            : "border-rule bg-card hover:border-grass"
                       }`}
                     >
                       {p.term}
@@ -166,8 +193,8 @@ export default function MatchingPage() {
                         isSolved
                           ? "border-rule bg-fill text-muted line-through"
                           : isWrong
-                          ? "border-tomato bg-tomato/10"
-                          : "border-rule bg-card enabled:hover:border-grass disabled:opacity-60"
+                            ? "border-tomato bg-tomato/10"
+                            : "border-rule bg-card enabled:hover:border-grass disabled:opacity-60"
                       }`}
                     >
                       {p.definition}
@@ -185,7 +212,10 @@ export default function MatchingPage() {
 
 function Back({ playerId }: { playerId: string }) {
   return (
-    <Link href={`/study/${playerId}`} className="flex items-center gap-1.5 text-sm text-muted hover:text-ink">
+    <Link
+      href={`/study/${playerId}`}
+      className="flex items-center gap-1.5 text-sm text-muted hover:text-ink"
+    >
       <ArrowLeft className="w-4 h-4" />
       Study plan
     </Link>
@@ -194,7 +224,8 @@ function Back({ playerId }: { playerId: string }) {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-paper text-ink flex items-center justify-center p-6 text-center">
+    <div className="relative isolate min-h-screen bg-paper text-ink flex items-center justify-center p-6 text-center">
+      <PatternGround variant="dots" className="text-grass opacity-[0.05]" />
       <div>{children}</div>
     </div>
   );

@@ -9,7 +9,13 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, Loader2, RotateCcw, CheckCircle2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Loader2,
+  RotateCcw,
+  CheckCircle2,
+} from "lucide-react";
 import {
   completeActivity,
   getStudyPlan,
@@ -17,6 +23,7 @@ import {
   type Flashcard,
   type StudyPlan,
 } from "@/lib/study";
+import { PatternGround } from "@/components/ui/patterns";
 
 export default function FlashcardsPage() {
   const { playerId } = useParams<{ playerId: string }>();
@@ -39,31 +46,40 @@ export default function FlashcardsPage() {
         setCards(a.payload.cards ?? []);
         void startActivity(a.id);
       })
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : "Couldn't load."));
+      .catch((e: unknown) =>
+        setError(e instanceof Error ? e.message : "Couldn't load."),
+      );
   }, [playerId]);
 
   const done = cards.length > 0 && seen.size >= cards.length;
 
   // Mark complete once every card has been turned over at least once.
   useEffect(() => {
-    if (done && activityId) void completeActivity(activityId, cards.length, cards.length);
+    if (done && activityId)
+      void completeActivity(activityId, cards.length, cards.length);
   }, [done, activityId, cards.length]);
 
   const go = useCallback(
     (delta: number) => {
       setI((prev) => {
-        const next = Math.min(Math.max(prev + delta, 0), Math.max(cards.length - 1, 0));
+        const next = Math.min(
+          Math.max(prev + delta, 0),
+          Math.max(cards.length - 1, 0),
+        );
         setSeen((s) => (s.has(next) ? s : new Set(s).add(next)));
         return next;
       });
       setFlipped(false);
     },
-    [cards.length]
+    [cards.length],
   );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === " ") { e.preventDefault(); setFlipped((f) => !f); }
+      if (e.key === " ") {
+        e.preventDefault();
+        setFlipped((f) => !f);
+      }
       if (e.key === "ArrowRight") go(1);
       if (e.key === "ArrowLeft") go(-1);
     };
@@ -71,12 +87,24 @@ export default function FlashcardsPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [go]);
 
-  if (error) return <Shell><p className="text-sm text-muted">{error}</p></Shell>;
-  if (!plan) return <Shell><Loader2 className="w-6 h-6 animate-spin text-grass" /></Shell>;
+  if (error)
+    return (
+      <Shell>
+        <p className="text-sm text-muted">{error}</p>
+      </Shell>
+    );
+  if (!plan)
+    return (
+      <Shell>
+        <Loader2 className="w-6 h-6 animate-spin text-grass" />
+      </Shell>
+    );
   if (!cards.length)
     return (
       <Shell>
-        <p className="text-sm text-muted mb-4">Nothing to review here — you didn&apos;t miss any concepts.</p>
+        <p className="text-sm text-muted mb-4">
+          Nothing to review here — you didn&apos;t miss any concepts.
+        </p>
         <Back playerId={playerId} />
       </Shell>
     );
@@ -84,7 +112,8 @@ export default function FlashcardsPage() {
   const card = cards[i];
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="relative isolate min-h-screen bg-paper text-ink">
+      <PatternGround variant="dots" className="text-grass opacity-[0.05]" />
       <div className="max-w-xl mx-auto px-5 py-8">
         <div className="flex items-center justify-between mb-8">
           <Back playerId={playerId} />
@@ -157,7 +186,8 @@ function Back({ playerId }: { playerId: string }) {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-paper text-ink flex items-center justify-center p-6 text-center">
+    <div className="relative isolate min-h-screen bg-paper text-ink flex items-center justify-center p-6 text-center">
+      <PatternGround variant="dots" className="text-grass opacity-[0.05]" />
       <div>{children}</div>
     </div>
   );
