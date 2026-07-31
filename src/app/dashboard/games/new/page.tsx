@@ -18,6 +18,7 @@ import {
   GripVertical,
 } from "lucide-react";
 import { parseFile, ACCEPTED_EXTENSIONS } from "@/lib/file-parsers";
+import { DriveImportButton } from "@/components/drive-import-button";
 import { saveGeneratedGame } from "@/lib/db";
 import type {
   GeneratedConcept,
@@ -73,7 +74,10 @@ export default function CreateGamePage() {
       .catch(() => setAiConfigured(false));
   }, []);
 
-  const handleFile = useCallback(async (file: File) => {
+  // `importWarning` comes from the Google Drive path (e.g. "only the first tab
+  // of that Sheet was imported"). It has to be passed in rather than set by the
+  // caller afterwards, because this function clears the warning at its top.
+  const handleFile = useCallback(async (file: File, importWarning?: string) => {
     setError(null);
     setWarning(null);
     setParsing(true);
@@ -81,7 +85,8 @@ export default function CreateGamePage() {
       const { text, warning: w } = await parseFile(file);
       setFileName(file.name);
       setContent(text);
-      if (w) setWarning(w);
+      const combined = [importWarning, w].filter(Boolean).join(" ");
+      if (combined) setWarning(combined);
       if (!gameTitle) setGameTitle(file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " "));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't read that file.");
@@ -278,12 +283,15 @@ export default function CreateGamePage() {
                 <p className="text-xs text-muted mb-4">
                   PowerPoint (.pptx), Word (.docx), PDF, TXT, or CSV — up to 20 MB
                 </p>
-                <button
-                  onClick={() => fileInputRef.current?.click()}
-                  className="px-4 py-2 rounded-md bg-fill hover:bg-fill text-sm font-medium transition-colors"
-                >
-                  Browse files
-                </button>
+                <div className="flex items-center justify-center gap-2">
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    className="px-4 py-2 rounded-md bg-fill hover:bg-fill text-sm font-medium transition-colors"
+                  >
+                    Browse files
+                  </button>
+                  <DriveImportButton onImport={handleFile} onError={setError} />
+                </div>
               </>
             )}
           </div>

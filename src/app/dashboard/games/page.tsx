@@ -6,6 +6,7 @@ import { archiveGame, listGames, restoreGame } from "@/lib/db";
 import type { Game } from "@/types";
 import { useEffect, useState } from "react";
 import { Turtle } from "@/components/ui/turtle";
+import { RedeemShareCode } from "@/components/redeem-share-code";
 import { conceptPaint } from "@/lib/utils";
 
 const statusColors: Record<string, string> = {
@@ -125,7 +126,7 @@ export default function GamesListPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
           <input
             type="text"
-            placeholder="Search games or tags..."
+            placeholder="Search my games or tags..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-10 pr-4 py-2.5 rounded-md bg-card border border-rule text-sm placeholder:text-muted focus:outline-none focus:border-grass/40 transition-colors"
@@ -146,6 +147,11 @@ export default function GamesListPage() {
             </button>
           ))}
         </div>
+      </div>
+
+      {/* Redeeming someone else's code, which the search box above can't do */}
+      <div className="border border-rule bg-card rounded-md p-4">
+        <RedeemShareCode />
       </div>
 
       {/* Games Grid */}
