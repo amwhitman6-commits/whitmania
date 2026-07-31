@@ -212,7 +212,7 @@ A backup of every question's previous points value was taken before 0006 ran.
 
 ---
 
-## Step 6c — Put back two fixes that got overwritten (migration 0009)
+## ✅ Step 6c — Put back two fixes that got overwritten (migration 0009) — *DONE, applied and verified 2026-07-31*
 
 **Why this exists.** Two different migration files were both numbered `0006`. Each fixed something
 real, and neither knew about the other:
@@ -234,8 +234,13 @@ replaces two function definitions.
 
 ### Applying it
 
-Claude can apply this for you with the Management API token, the same way as Step 6b — that's the
-easy path and needs nothing from you. If you'd rather do it yourself:
+**Already done for you** on 2026-07-31, through the Management API the same way as Step 6b — you
+don't need to do anything here. Verified afterwards: `submit_answer` reads `q.points` again,
+`advance_if_expired` honours `auto_advance` again, both still hold answers back until the reveal,
+`finish_session` still settles and still builds study plans, and all 107 questions are untouched
+at 1000 points.
+
+The steps below are only if it ever has to be re-run:
 
 1. Go to **https://supabase.com/dashboard/project/jwvgcsnucivrfofolegn/sql/new**
 2. Open `supabase/migrations/0009_function_order_guard.sql` from the project folder and copy
