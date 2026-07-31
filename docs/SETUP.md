@@ -204,6 +204,67 @@ exists; `submit_answer` reads `q.points`; `advance_if_expired` honours `auto_adv
 
 A backup of every question's previous points value was taken before 0006 ran.
 
+> ⚠️ **Two of those checks stopped being true afterwards.** Later the same day,
+> `0006_settle_at_reveal.sql` and `0008_settle_on_finish.sql` were applied, and they rewrote
+> `submit_answer` and `advance_if_expired` from an older copy that predated the fixes above. That
+> quietly undid both. Step 6c puts them back — nothing here was wrong when it was written, it was
+> overwritten later.
+
+---
+
+## Step 6c — Put back two fixes that got overwritten (migration 0009)
+
+**Why this exists.** Two different migration files were both numbered `0006`. Each fixed something
+real, and neither knew about the other:
+
+- `0006_audit_fixes.sql` made the **points box** in the question editor actually change scoring, and
+  made the **auto-advance switch** in the host view actually work.
+- `0006_settle_at_reveal.sql` stopped a student's screen showing whether they were right before the
+  rest of the class got to the reveal.
+
+They both rewrote the same two database functions. Whichever is applied last wins, and
+`settle_at_reveal` went last — so the points box and the auto-advance switch went back to being
+decorative. Checked on the live database 2026-07-31: both were indeed broken.
+
+`0009_function_order_guard.sql` combines all three fixes into one final version, so the ordering
+can't matter again.
+
+**What it does not do:** it doesn't touch any of your games, questions, or student results. It only
+replaces two function definitions.
+
+### Applying it
+
+Claude can apply this for you with the Management API token, the same way as Step 6b — that's the
+easy path and needs nothing from you. If you'd rather do it yourself:
+
+1. Go to **https://supabase.com/dashboard/project/jwvgcsnucivrfofolegn/sql/new**
+2. Open `supabase/migrations/0009_function_order_guard.sql` from the project folder and copy
+   **all** of it.
+3. Paste it into the big empty box and click **Run** (bottom right).
+
+**What you should see:** a green **Success. No rows returned.** If you see red, copy the message
+and send it over — nothing will have changed, because the whole file runs as one all-or-nothing
+block.
+
+### Checking it worked
+
+Paste this into the same SQL box and click Run:
+
+```sql
+select proname,
+       prosrc like '%q.points%'     as points_box_works,
+       prosrc like '%auto_advance%' as advance_switch_works,
+       prosrc like '%settle%'       as reveal_stays_hidden
+  from pg_proc
+ where proname in ('submit_answer', 'advance_if_expired')
+ order by proname;
+```
+
+**What you should see:** two rows. `advance_if_expired` should show **true** under
+`advance_switch_works` and `reveal_stays_hidden`. `submit_answer` should show **true** under
+`points_box_works` and `reveal_stays_hidden`. (Each function only cares about its own switch, so
+one `false` per row is expected and fine.)
+
 ---
 
 ## Step 7 — Put the app on the real internet (Vercel)
