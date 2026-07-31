@@ -1,12 +1,12 @@
 # Setup — every step only you can do, Amanda, in one list
 
-> **Status as of 2026-07-30 — Steps 1 through 6b are DONE. Do not redo them.**
+> **Status as of 2026-07-31 — Steps 1 through 6c are DONE. Do not redo them.**
 >
 > **Step 0 (the IT email) is NOT confirmed** — it can't be verified from here, only Amanda knows.
 > It was still unsent as of 2026-07-29 and is the one item with an external deadline (~Aug 12).
 >
-> Verified directly against the live project, not from notes: migrations 0001–0007 are all
-> applied (all 26 expected database functions respond), Anonymous Sign-Ins is on, and Google
+> Verified directly against the live project, not from notes: migrations 0001–0009 are all
+> applied (34 database functions respond), Anonymous Sign-Ins is on, and Google
 > sign-in is enabled and working. Row-level security is on for every table.
 >
 > **What is actually left: Step 7 (Vercel) and Step 8 (Drive import, optional).**
